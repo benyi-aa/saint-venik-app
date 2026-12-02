@@ -1,69 +1,69 @@
 /* Saint Venik · Panel de la app. Sin framework ni paso de compilacion: son
  * archivos estaticos que el admin de Shopify carga embebidos. */
-import { estaEmbebida, gql } from './api.js?v=202612021503';
+import { estaEmbebida, gql } from './api.js?v=202612021616';
 import {
   cargarColores, guardarColor, crearColor, borrarColor, problemasDe, ordenarComoLaTienda,
   guardarImagenColor, camposDeColor,
-} from './colores.js?v=202612021503';
+} from './colores.js?v=202612021616';
 import {
   leerConfig, guardarOrdenColores, guardarTextosBoton, guardarApariencia,
   guardarPildora, camposDeConfig, PILDORA_POR_DEFECTO,
   guardarDescuento, guardarMenu, guardarInicio, guardarCarrito, DESCUENTO_POR_DEFECTO, FORMATOS_DESCUENTO, textoDescuento, contarConDescuento,
   guardarTransicion, TRANSICION_POR_DEFECTO, guardarFiltrosConfig, FILTROS_POR_DEFECTO, asegurarConfig,
-} from './config.js?v=202612021503';
+} from './config.js?v=202612021616';
 import {
   FILTROS as FILTROS_PRODUCTO, cargarBotones, crearBoton, guardarBoton, borrarBoton,
   cargarProductosFiltro, guardarClasificacion, sugerir,
-} from './filtros.js?v=202612021503';
+} from './filtros.js?v=202612021616';
 import {
   buscarProductos, todosLosProductos, vincular, desvincular, sinHermano, sinColor, ponerEtiquetaColor, unirFamilia,
-} from './productos.js?v=202612021503';
-import { prepararNavidad } from './inicio.js?v=202612021503';
+} from './productos.js?v=202612021616';
+import { prepararNavidad } from './inicio.js?v=202612021616';
 import {
   prepararConjuntos, cargarConjuntos, cargarCatalogo, sugerirJoyas, calcular, estaAlDia, formatear, guardarConjunto,
   DESCUENTO_POR_DEFECTO as DESCUENTO_CONJUNTOS,
-} from './conjuntos.js?v=202612021503';
-import { quitarAguaDeColecciones } from './textos.js?v=202612021503';
-import { gruposDe, cargarFotos, cambiarFoto } from './fotos.js?v=202612021503';
+} from './conjuntos.js?v=202612021616';
+import { quitarAguaDeColecciones } from './textos.js?v=202612021616';
+import { gruposDe, cargarFotos, cambiarFoto } from './fotos.js?v=202612021616';
 import {
   leerTemporadas, guardarTemporadas, guardarTemporadaActiva, listaDe, claveDe, validarClave, PARTES as PARTES_TEMPORADA,
   efectivo, textosDeHoy, conIngles, aLocal, aUtc, colorValido, vistaPrevia,
-} from './temporadas.js?v=202612021503';
-import { subirArchivo, elegirDeBiblioteca, hayBiblioteca, copiarArchivo, reemplazarArchivo, traerArchivo } from './archivos.js?v=202612021503';
+} from './temporadas.js?v=202612021616';
+import { subirArchivo, elegirDeBiblioteca, hayBiblioteca, copiarArchivo, reemplazarArchivo, traerArchivo } from './archivos.js?v=202612021616';
 import {
   estadoEstructura, revisarEstructura, crearEstructura, cargarGuias, GUIAS_INICIALES,
   crearBloque, guardarBloque, borrarBloque, moverBloque, guardarGuia, guardarArchivoDeBloque, NOMBRE_TIPO,
   revisarReparto, crearGuia, TOPE_GUIAS, importarGuias,
-} from './guias.js?v=202612021503';
+} from './guias.js?v=202612021616';
 import {
   guiaHtml, coloresHtml, visible, etiquetaHtml, beneficiosHtml, estiloEtiqueta, conAlfa, iconoHtml,
-} from './vista-previa.js?v=202612021503';
+} from './vista-previa.js?v=202612021616';
 import {
   cargarColecciones, cargarEtiquetasDeTienda, esResta, sinSigno, TOPE_REFERENCIAS, resolverPartes,
-} from './asignacion.js?v=202612021503';
+} from './asignacion.js?v=202612021616';
 import {
   cargarEtiquetas, crearEtiqueta, guardarEtiqueta, borrarEtiqueta,
   cuantosAlcanza as alcanceEtiqueta, camposDeEtiqueta,
   FONDO_POR_DEFECTO, TEXTO_POR_DEFECTO,
   sincronizarTodas as sincronizarEtiquetas, resolverColeccionesAuto, CAMPOS_AUTO, cuantosAutomaticos,
-} from './etiquetas.js?v=202612021503';
+} from './etiquetas.js?v=202612021616';
 import {
   TIPOS_AUTO, autoEncendida, elegirAutomaticos, tocaRecalcular, HORAS_ENTRE_CALCULOS,
   CANTIDAD_POR_DEFECTO as CANTIDAD_AUTO, DIAS_POR_DEFECTO as DIAS_AUTO,
-} from './automaticas.js?v=202612021503';
+} from './automaticas.js?v=202612021616';
 import {
   cargarBeneficios, crearBeneficio, guardarBeneficio, borrarBeneficio,
   sincronizar as sincronizarBeneficio, cuantosAlcanza as alcanceBeneficio,
   guardarIconoImagen, camposDeBeneficio,
-} from './beneficios.js?v=202612021503';
-import { ICONOS, svgIcono } from './iconos.js?v=202612021503';
-import { revisarTienda } from './revision.js?v=202612021503';
-import { cargarColeccionesConFoto, cargarPlan, usaArchivo, altNueva, urlDeFoto, ponerFoto } from './colecciones-fotos.js?v=202612021503';
-import { GRUPOS, cargarIngles, guardarIngles, datosTienda } from './ingles.js?v=202612021503';
+} from './beneficios.js?v=202612021616';
+import { ICONOS, svgIcono } from './iconos.js?v=202612021616';
+import { revisarTienda } from './revision.js?v=202612021616';
+import { cargarColeccionesConFoto, cargarPlan, usaArchivo, altNueva, urlDeFoto, ponerFoto } from './colecciones-fotos.js?v=202612021616';
+import { GRUPOS, cargarIngles, guardarIngles, datosTienda } from './ingles.js?v=202612021616';
 
 /* La sella scripts/version.mjs al publicar. No se deduce de la URL porque ahora
  * la URL lleva un sello por minuto para saltarse la cache, no la version. */
-const VERSION = '202612021503';
+const VERSION = '202612021616';
 
 const pantalla = document.getElementById('pantalla');
 const aviso = document.getElementById('aviso');
@@ -892,7 +892,7 @@ async function pintarApariencia() {
   const hayTransicion = camposConfig.has('trans_activo');
   const hayMenu = camposConfig.has('menu_tarjetas');
   const hayInicio = camposConfig.has('categorias_inicio') && camposConfig.has('temporada');
-  const hayCarrito = camposConfig.has('carrito_barra') && camposConfig.has('envio_gratis');
+  const hayCarrito = ['carrito_barra', 'envio_gratis', 'carrito_estilo', 'carrito_color'].every((k) => camposConfig.has(k));
   const moneda = hayCarrito ? ((await gql('{ shop { currencyCode } }').catch(() => null))?.shop?.currencyCode || 'CLP') : 'CLP';
   const trans = config.transicion ?? TRANSICION_POR_DEFECTO;
   const tienda = new URLSearchParams(location.search).get('shop') || '';
@@ -965,16 +965,27 @@ async function pintarApariencia() {
       </s-section>` : ''}
 
       ${hayCarrito ? `
-      <s-section id="carrito" heading="Carrito: barra del 3x2 y envío gratis" subheading="Arriba del carrito, una barra con dos metas: el 3x2 (con 3 joyas, una va gratis) y el envío gratis. Lo que falta para el envío se calcula con el total ya descontado el 3x2, igual que al cobrar el envío, así que se ajusta solo a cada precio nuevo. Con el sello SV: mensaje en Halant, relleno negro con brillo metálico, el punto burdeo que late en la meta que toca y chispas al desbloquear cada una. En /en sale en inglés. Mientras está encendida, reemplaza la franja «LLEVAS 1 PRODUCTO GRATIS» del tema.">
+      <s-section id="carrito" heading="Carrito: barra del 3x2 y envío gratis" subheading="Arriba del carrito, una barra con dos metas: el 3x2 (con 3 joyas, una va gratis) y el envío gratis. Lo que falta para el envío se calcula con el total ya descontado el 3x2, igual que al cobrar el envío, así que se ajusta solo a cada precio nuevo. Con el carrito vacío no se esconde: invita a empezar el 3x2. Sobria, con los colores de la tienda (blanco, negro y gris); solo se mueve la barra, nada parpadea. En /en sale en inglés. Mientras está encendida, reemplaza la franja «LLEVAS 1 PRODUCTO GRATIS» del tema.">
         <s-grid gridTemplateColumns="repeat(auto-fit, minmax(190px, 1fr))" gap="base">
           <s-select label="Estado" id="c-modo">
             <s-option value="no">Apagado: la franja del tema</s-option>
             <s-option value="prueba">Vista previa: solo con el enlace</s-option>
             <s-option value="si">Activo en la tienda</s-option>
           </s-select>
+          <s-select label="Estilo" id="c-estilo" details="Tarjeta fina: recuadro con íconos. Línea: solo una línea fina. Banda negra: como la barra de anuncios. Pasos: las dos metas lado a lado.">
+            <s-option value="tarjeta">Tarjeta fina</s-option>
+            <s-option value="linea">Línea</s-option>
+            <s-option value="banda">Banda negra</s-option>
+            <s-option value="pasos">Pasos</s-option>
+          </s-select>
+          <s-select label="Lo destacado en" id="c-color">
+            <s-option value="negro">Negro</s-option>
+            <s-option value="rojo">Rojo de ahorro de la tienda</s-option>
+          </s-select>
           <s-number-field label="Envío gratis desde (${moneda})" id="c-envio" value="${escapar(String(config.carrito?.envio || (moneda === 'CLP' ? 80000 : 80)))}" min="0" step="${moneda === 'CLP' ? 1000 : 1}" details="Tiene que ser el mismo monto con que el envío queda gratis (en .cl lo cobra Amplifica; en .com, Configuración → Envío). Si cambia allá, cámbialo aquí y la barra se ajusta sola."></s-number-field>
         </s-grid>
         <p class="ayuda" id="c-enlace" hidden>Para verla antes de encenderla: <a target="_blank" rel="noopener" href="https://${escapar(tienda)}/?sv-vista=1">abre la tienda con este enlace</a>, agrega joyas al carrito y mira cómo avanza. Solo la ve quien entra por ahí.</p>
+        <p class="ayuda">Para comparar los estilos en la tienda sin guardar nada: ${[['tarjeta', 'Tarjeta fina'], ['linea', 'Línea'], ['banda', 'Banda negra'], ['pasos', 'Pasos']].map(([k, t]) => `<a target="_blank" rel="noopener" href="https://${escapar(tienda)}/?sv-vista=1&sv-estilo=${k}">${t}</a>`).join(' · ')}. Cada enlace queda en esa pestaña.</p>
         <s-button slot="primary-action" variant="primary" id="guardar-carrito">Guardar</s-button>
       </s-section>` : ''}
 
@@ -2465,6 +2476,8 @@ function conectarInicio(inicio) {
 function conectarCarrito(carrito) {
   const el = (id) => document.getElementById(id);
   el('c-modo').value = carrito.modo;
+  el('c-estilo').value = carrito.estilo;
+  el('c-color').value = carrito.color;
   const refrescar = () => { el('c-enlace').hidden = el('c-modo').value !== 'prueba'; };
   el('c-modo').addEventListener('change', refrescar);
   refrescar();
@@ -2472,7 +2485,7 @@ function conectarCarrito(carrito) {
     const boton = e.currentTarget;
     boton.loading = true;
     try {
-      const v = { modo: el('c-modo').value || 'prueba', envio: String(el('c-envio').value ?? '').trim() };
+      const v = { modo: el('c-modo').value || 'prueba', estilo: el('c-estilo').value || 'tarjeta', color: el('c-color').value || 'negro', envio: String(el('c-envio').value ?? '').trim() };
       await guardarCarrito(v);
       avisar(v.modo === 'si' ? 'Barra del carrito guardada y activa en la tienda'
         : v.modo === 'prueba' ? 'Barra del carrito guardada en vista previa' : 'Barra del carrito guardada (apagada)');

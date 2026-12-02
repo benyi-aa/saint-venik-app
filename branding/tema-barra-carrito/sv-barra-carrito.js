@@ -1,8 +1,9 @@
-/* Saint Venik · barra del carrito: 3x2 + envío gratis. La arma snippets/sv-barra-carrito.liquid
- * (umbral, textos y estado inicial en data-*); aquí se dibuja y se repinta cada vez que cambia el
- * carrito (eventos del tema Impulse: cart:updated, cart:build, ajaxProduct:added, cart:open).
- * Movimiento: el relleno crece, el punto burdeo late en la punta del tramo que toca, la meta
- * siguiente palpita, al desbloquear una meta salta con chispas y el monto que falta cuenta.
+/* Saint Venik · barra del carrito: 3x2 + envío gratis (versión simple, 2-dic). La arma
+ * snippets/sv-barra-carrito.liquid (umbral, textos, estilo, color y estado inicial en data-*); aquí se
+ * dibuja y se repinta cada vez que cambia el carrito (eventos del tema Impulse: cart:updated,
+ * cart:build, ajaxProduct:added, cart:open). Con el carrito vacío invita a empezar el 3x2.
+ * Movimiento, a propósito poco: la barra avanza, las metas pasan a negro y las frases se funden;
+ * el monto que falta cuenta hasta el valor nuevo. Nada late ni parpadea.
  * Detalle en docs/tema.md «Barra del carrito: 3x2 + envío gratis». */
 (function () {
   var el = document.getElementById('sv-bcar');
@@ -11,13 +12,28 @@
   var T = {};
   try { T = JSON.parse(el.dataset.t || '{}'); } catch (e) {}
   var umbral = Number(el.dataset.umbral) || 0;
-  var msg = el.querySelector('.sv-bcar__msg');
-  var tramos = el.querySelectorAll('.sv-bcar__tramo i');
-  var h3 = el.querySelector('[data-h="3"]'), he = el.querySelector('[data-h="e"]');
-  var l3 = el.querySelector('[data-l="3"]'), le = el.querySelector('[data-l="e"]');
+  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* El 3x2 se llama distinto en cada tienda (.cl «LLEVA 3 PAGA 2», .com «3POR2»). */
   var RE3 = /3\s*(x|por|for)\s*2|lleva\s*3|paga\s*2|buy\s*3|pay\s*(for\s*)?2|2\s*\+\s*1|b2g1/i;
-  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Para mirar otro estilo o color sin cambiar el panel: ?sv-estilo=linea / ?sv-color=rojo (queda en la pestaña). */
+  function pedido(clave, validos) {
+    try {
+      var m = new RegExp('[?&]' + clave + '=([a-z]+)').exec(location.search);
+      if (m && validos.indexOf(m[1]) > -1) sessionStorage.setItem(clave, m[1]);
+      var g = sessionStorage.getItem(clave);
+      return validos.indexOf(g) > -1 ? g : null;
+    } catch (e) { return null; }
+  }
+  var estilo = pedido('sv-estilo', ['tarjeta', 'linea', 'banda', 'pasos']) || el.dataset.estilo || 'tarjeta';
+  var color = pedido('sv-color', ['negro', 'rojo']);
+  if (color) el.dataset.color = color;
+  var raiz = el.querySelector('[data-v="' + estilo + '"]') || el.querySelector('.sv-bcar__v');
+  Array.prototype.forEach.call(el.querySelectorAll('.sv-bcar__v'), function (v) { if (v !== raiz) v.remove(); });
+  raiz.classList.add('is-act');
+  estilo = raiz.getAttribute('data-v');
+  function q(s) { return raiz.querySelector(s); }
+  function marca(s, clase, si) { var n = q(s); if (n) n.classList.toggle(clase, si); }
 
   function dinero(c) {
     try { if (window.theme && theme.Currency && theme.settings) return theme.Currency.formatMoney(c, theme.settings.moneyFormat); } catch (e) {}
@@ -33,96 +49,89 @@
     return s;
   }
 
-  /* Chispas burdeo y grises que salen de la meta al desbloquearla. */
-  function chispas(h) {
-    if (quieto) return;
-    for (var i = 0; i < 10; i++) {
-      var c = document.createElement('span');
-      var a = (Math.PI * 2 * i) / 10 + Math.random() * 0.4, r = 18 + Math.random() * 14;
-      c.className = 'sv-bcar__chispa';
-      c.style.setProperty('--x', Math.cos(a) * r + 'px');
-      c.style.setProperty('--y', Math.sin(a) * r + 'px');
-      c.style.setProperty('--c', i % 3 === 2 ? '#b5b5b5' : '#7f1d2d');
-      h.appendChild(c);
-      setTimeout(function (x) { x.remove(); }.bind(null, c), 900);
-    }
-  }
-  function marcar(h, l, ok, antes) {
-    h.classList.toggle('is-ok', ok);
-    l.classList.toggle('is-ok', ok);
-    if (ok && antes === false) {
-      h.classList.remove('is-pop'); void h.offsetWidth; h.classList.add('is-pop');
-      chispas(h);
-    }
-  }
-
   /* El monto que falta cuenta hasta el nuevo valor en vez de saltar. */
-  var montoAntes = null, animando = 0;
-  function contar(span, desde, hasta) {
-    if (quieto || desde === null || desde === hasta) { span.textContent = dinero(hasta); return; }
-    var yo = ++animando, t0 = performance.now(), dur = 650;
+  function contar(s, desde, hasta) {
+    if (quieto || desde == null || desde === hasta) { s.textContent = dinero(hasta); return; }
+    var yo = s._yo = (s._yo || 0) + 1, t0 = performance.now(), dur = 600;
     (function paso(t) {
-      if (yo !== animando) return;
+      if (s._yo !== yo) return;
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      span.textContent = dinero(Math.round(desde + (hasta - desde) * e));
+      s.textContent = dinero(Math.round(desde + (hasta - desde) * e));
       if (p < 1) requestAnimationFrame(paso);
     })(t0);
   }
-
-  var textoAntes = '';
-  function escribir(html, falta) {
+  /* Cambio de frase: se funde en 150 ms; {m} es el monto que falta. */
+  function escribir(nodo, html, falta) {
+    if (!nodo) return;
     var poner = function () {
-      msg.innerHTML = html.split('{m}').join('<span class="sv-bcar__m"></span>');
-      var s = msg.querySelector('.sv-bcar__m');
-      if (s) contar(s, montoAntes, falta);
-      montoAntes = s ? falta : null;
+      nodo.innerHTML = html.split('{m}').join('<span class="sv-bcar__m"></span>');
+      var s = nodo.querySelector('.sv-bcar__m');
+      if (s) contar(s, nodo._m, falta);
+      nodo._m = s ? falta : null;
     };
-    if (html === textoAntes) { var s = msg.querySelector('.sv-bcar__m'); if (s) { contar(s, montoAntes, falta); montoAntes = falta; } return; }
-    var primera = !textoAntes;
-    textoAntes = html;
+    if (html === nodo._t) {
+      var s = nodo.querySelector('.sv-bcar__m');
+      if (s) { contar(s, nodo._m, falta); nodo._m = falta; }
+      return;
+    }
+    var primera = nodo._t == null;
+    nodo._t = html;
     if (primera || quieto) { poner(); return; }
-    msg.classList.add('is-sale');
-    setTimeout(function () { poner(); msg.classList.remove('is-sale'); }, 180);
+    nodo.classList.add('is-sale');
+    setTimeout(function () { poner(); nodo.classList.remove('is-sale'); }, 150);
   }
 
-  var previo = { t3: null, te: null };
+  function mensaje(n, listo3, listoE, u) {
+    if (!n) return txt('v', { u: u });
+    var f3 = listo3 ? 0 : Math.max(1, 3 - n);
+    if (!listoE) {
+      if (listo3) return txt('e');
+      if (n >= 3) return txt('e0');
+      return f3 === 1 ? txt('a1') : txt('a', { n: f3 });
+    }
+    if (listo3) return n % 3 === 2 ? txt('otra') : txt('ok');
+    if (n >= 3) return txt('eok0');
+    return f3 === 1 ? txt('eok') : txt('eok2', { n: f3 });
+  }
+
   function pintar(c) {
     var n = c.n, total = c.t;
-    if (!n) { el.setAttribute('data-vacia', ''); previo = { t3: null, te: null }; textoAntes = ''; montoAntes = null; return; }
-    el.removeAttribute('data-vacia');
     var meta = Math.ceil(umbral * tasa());
     var listo3 = !!c.d;
-    var listoE = meta > 0 && total >= meta;
+    var listoE = n > 0 && meta > 0 && total >= meta;
     var falta = Math.max(0, meta - total);
+    var u = dinero(meta);
+    var p3 = listo3 ? 1 : Math.min(n, 2) / 3;
+    var pE = meta > 0 ? Math.min(1, total / meta) : 0;
+    /* La meta siguiente queda marcada en negro (sin halo); la lograda, negra con check. */
+    var foco = !listo3 ? 0 : (!listoE ? 1 : -1);
+    marca('[data-h="3"]', 'is-sig', foco === 0);
+    marca('[data-h="e"]', 'is-sig', foco === 1);
+    marca('[data-h="3"]', 'is-ok', listo3);
+    marca('[data-h="e"]', 'is-ok', listoE);
+    marca('[data-l="3"]', 'is-ok', listo3);
+    marca('[data-l="e"]', 'is-ok', listoE);
 
-    tramos[0].style.width = (listo3 ? 100 : Math.min(n, 2) / 3 * 100) + '%';
-    tramos[1].style.width = (meta > 0 ? Math.min(100, total / meta * 100) : 0) + '%';
-    /* El punto burdeo va en la punta del tramo que toca ahora; la meta siguiente palpita. */
-    var foco = !listo3 && n < 3 ? 0 : (!listoE ? 1 : -1);
-    tramos[0].classList.toggle('is-foco', foco === 0);
-    tramos[1].classList.toggle('is-foco', foco === 1);
-    /* El envío avanza en gris mientras el 3x2 no esté listo: así la barra se lee de izquierda a derecha. */
-    tramos[1].classList.toggle('is-suave', foco === 0 && !listoE);
-    h3.classList.toggle('is-sig', foco === 0);
-    he.classList.toggle('is-sig', foco === 1);
-    marcar(h3, l3, listo3, previo.t3);
-    marcar(he, le, listoE, previo.te);
-    previo = { t3: listo3, te: listoE };
-
-    var falta3 = listo3 ? 0 : Math.max(1, 3 - n);
-    var m;
-    if (!listoE) {
-      if (listo3) m = txt('e');
-      else if (n >= 3) m = txt('e0');
-      else m = falta3 === 1 ? txt('a1') : txt('a', { n: falta3, j: falta3 === 1 ? T.j1 : T.jn });
-    } else if (listo3) {
-      m = n % 3 === 2 ? txt('otra') : txt('ok');
-    } else if (n >= 3) {
-      m = txt('eok0');
-    } else {
-      m = falta3 === 1 ? txt('eok') : txt('eok2', { n: falta3 });
+    if (estilo === 'pasos') {
+      var llenos = listo3 ? 3 : Math.min(n, 2), f3 = Math.max(1, 3 - n);
+      Array.prototype.forEach.call(raiz.querySelectorAll('.sv-bcar__seg i'), function (x, k) { x.classList.toggle('is-on', k < llenos); });
+      q('.sv-bcar__bar i').style.width = pE * 100 + '%';
+      marca('[data-p="3"]', 'is-ok', listo3);
+      marca('[data-p="e"]', 'is-ok', listoE);
+      escribir(q('[data-p="3"] .sv-bcar__est'), !n ? txt('pv3') : listo3 ? txt('pok') : (f3 === 1 ? txt('pa1') : txt('pa', { n: f3 })), 0);
+      escribir(q('[data-p="e"] .sv-bcar__est'), !n ? txt('pve', { u: u }) : listoE ? txt('pok') : txt('pf'), falta);
+      return;
     }
-    escribir(m, falta);
+    if (estilo === 'tarjeta') {
+      var t = raiz.querySelectorAll('.sv-bcar__tramo i');
+      t[0].style.width = p3 * 100 + '%';
+      t[1].style.width = pE * 100 + '%';
+      /* El envío avanza en gris mientras el 3x2 no esté listo: así se lee de izquierda a derecha. */
+      t[1].classList.toggle('is-suave', !listo3 && !listoE);
+    } else {
+      q('.sv-bcar__lin i').style.width = (!listo3 ? p3 * 50 : 50 + pE * 50) + '%';
+    }
+    escribir(q('.sv-bcar__msg'), mensaje(n, listo3, listoE, u), falta);
   }
 
   function desdeCarrito(cart) {

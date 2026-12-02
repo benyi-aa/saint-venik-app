@@ -1,21 +1,37 @@
 {%- comment -%}
-  Saint Venik · barra del carrito: 3x2 + envío gratis (pedido 02-dic, referencia de un anuncio, con el
-  sello SV: Halant, etiquetas espaciadas, negro con brillo metálico y el punto burdeo que late).
-  Dos metas en una barra: el 3x2 (cuenta joyas) y el envío gratis (cuenta el total YA con el descuento
-  del 3x2, que es lo que mira Shopify para el envío). La dibuja assets/sv-barra-carrito.js.
+  Saint Venik · barra del carrito: 3x2 + envío gratis. Versión simple (2-dic, ronda 3): colores del
+  tema (blanco, negro, bordes #E8E8E1, rojo de ahorro #C20000), texto chico y una sola animación (la
+  barra avanza; los cambios se funden, nada late). Con el carrito vacío no se esconde: invita a
+  empezar el 3x2. Cuatro estilos; trae los cuatro y muestra el elegido.
   Panel → Apariencia → «Carrito», en sv_configuracion_2:
-    carrito_barra = 'si' | 'no' | 'prueba' (vacío = 'prueba': solo con ?sv-vista=1)
-    envio_gratis  = monto en la moneda de la tienda (vacío = 80000 en CLP, 80 en las demás)
-  Detalle en docs/tema.md «Barra del carrito: 3x2 + envío gratis».
+    carrito_barra  = 'si' | 'no' | 'prueba' (vacío = 'prueba': solo con ?sv-vista=1)
+    envio_gratis   = monto en la moneda de la tienda (vacío = 80000 en CLP, 80 en las demás)
+    carrito_estilo = 'tarjeta' | 'linea' | 'banda' | 'pasos' (vacío = 'tarjeta')
+    carrito_color  = 'negro' | 'rojo' (color de lo destacado; vacío = 'negro')
+  Para mirar otro estilo sin cambiarlo: ?sv-estilo=linea (y ?sv-color=rojo), queda en la pestaña.
+  La dibuja assets/sv-barra-carrito.js. El concepto anterior está en branding/tema-barra-carrito/
+  concepto-a/. Detalle en docs/tema.md «Barra del carrito».
 {%- endcomment -%}
 {%- liquid
   assign sv_bm = 'prueba'
   assign sv_be = blank
+  assign sv_bs = 'tarjeta'
+  assign sv_bk = 'negro'
   for e in shop.metaobjects.sv_configuracion_2.values
     assign sv_bm = e.carrito_barra.value | default: 'prueba' | append: ''
     assign sv_be = e.envio_gratis.value
+    assign sv_bs = e.carrito_estilo.value | default: 'tarjeta' | append: ''
+    assign sv_bk = e.carrito_color.value | default: 'negro' | append: ''
     break
   endfor
+  case sv_bs
+    when 'linea', 'banda', 'pasos'
+    else
+      assign sv_bs = 'tarjeta'
+  endcase
+  if sv_bk != 'rojo'
+    assign sv_bk = 'negro'
+  endif
   if sv_be == blank or sv_be == 0
     if shop.currency == 'CLP'
       assign sv_be = 80000
@@ -33,58 +49,99 @@
 <script>try{var v=/[?&]sv-vista(=1)?(&|$)/.test(location.search);if(v)sessionStorage.setItem('sv-vista','1');if({{ sv_bm | json }}==='si'||sessionStorage.getItem('sv-vista')==='1')document.documentElement.classList.add('sv-bc')}catch(e){}</script>
 <style>
   .sv-bcar{display:none}
-  .sv-bc .sv-bcar{display:block;--sv-b:#7f1d2d;--sv-n:#111;--sv-g:#9a9a9a;--sv-p:#ededed;margin:10px 0 4px;padding:14px 16px 12px;background:#faf9f7;border:1px solid #efece8;border-radius:10px;position:relative}
+  .sv-bc .sv-bcar{display:block;--sv-am:#000}
+  .sv-bcar[data-color="rojo"]{--sv-am:#C20000}
   .sv-bc #CartDrawer .item-bar{display:none!important}
   .sv-bc #CartDrawer .drawer__fixed-header{flex-shrink:0}
-  .sv-bc .drawer.is-empty .sv-bcar,.sv-bcar[data-vacia]{display:none!important}
-  .sv-bcar__msg{margin:0 0 13px;min-height:1.3em;text-align:center;font-family:Halant,serif;font-weight:600;font-size:16.5px;line-height:1.25;color:var(--sv-n);letter-spacing:0;transition:opacity .18s ease,transform .18s ease}
-  .sv-bcar__msg.is-sale{opacity:0;transform:translateY(5px)}
-  .sv-bcar__msg b{font-weight:700;color:var(--sv-b)}
-  .sv-bcar__pista{display:flex;align-items:center;padding:0 2px}
-  .sv-bcar__tramo{position:relative;height:6px;background:var(--sv-p);border-radius:6px}
-  .sv-bcar__tramo:first-child{flex:0 0 calc(50% - 16px)}
+  .sv-bcar__v{display:none}
+  .sv-bcar__v.is-act{display:block}
+  .sv-bcar__msg{margin:0 0 10px;min-height:1.3em;text-align:center;color:#000;letter-spacing:0;text-transform:none;transition:opacity .15s}
+  .sv-bcar__msg.is-sale,.sv-bcar__est.is-sale{opacity:0}
+  .sv-bcar__msg b,.sv-bcar__est b{font-weight:700;color:var(--sv-am);white-space:nowrap}
+  .sv-bcar__m{white-space:nowrap}
+  .sv-bcar--linea,.sv-bcar--banda{margin:12px 0 6px}
+  .sv-bcar--linea .sv-bcar__msg,.sv-bcar--banda .sv-bcar__msg{font-family:Assistant,sans-serif;font-weight:600;font-size:13.5px;line-height:1.3}
+  .sv-bcar__lin{position:relative;height:2px;margin:0 4px;background:#E8E8E1}
+  .sv-bcar__lin i,.sv-bcar__tramo i,.sv-bcar__bar i{position:absolute;inset:0 auto 0 0;width:0;background:#000;transition:width .6s cubic-bezier(.25,.8,.25,1),background .3s}
+  .sv-bcar__pt{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;border:1.5px solid #C9C9C4;transition:background .3s,border-color .3s}
+  .sv-bcar__pt[data-h="3"]{left:50%}
+  .sv-bcar__pt[data-h="e"]{left:100%}
+  .sv-bcar__pt.is-sig{border-color:#000}
+  .sv-bcar__pt.is-ok{background:#000;border-color:#000}
+  .sv-bcar__et{position:relative;height:13px;margin-top:8px;font:600 9.5px/13px Assistant,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8C8C8C}
+  .sv-bcar__et span{position:absolute;top:0;white-space:nowrap;transition:color .3s}
+  .sv-bcar__et [data-l="3"]{left:50%;transform:translateX(-50%)}
+  .sv-bcar__et [data-l="e"]{right:0}
+  .sv-bcar__et .is-ok{color:#000}
+  .sv-bcar--banda{margin:0 calc(var(--drawer-gutter,20px)*-1) 6px;padding:12px calc(var(--drawer-gutter,20px) + 4px) 10px;background:#000}
+  .sv-bcar--banda .sv-bcar__msg{font-size:13px;letter-spacing:.01em;color:#fff}
+  .sv-bcar--banda .sv-bcar__msg b{color:#fff}
+  .sv-bcar--banda .sv-bcar__lin{background:rgba(255,255,255,.22)}
+  .sv-bcar--banda .sv-bcar__lin i{background:#fff}
+  .sv-bcar--banda .sv-bcar__pt{background:#000;border-color:rgba(255,255,255,.4)}
+  .sv-bcar--banda .sv-bcar__pt.is-sig{border-color:#fff}
+  .sv-bcar--banda .sv-bcar__pt.is-ok{background:#fff;border-color:#fff}
+  .sv-bcar--banda .sv-bcar__et{color:rgba(255,255,255,.5)}
+  .sv-bcar--banda .sv-bcar__et .is-ok{color:#fff}
+  .sv-bcar--tarjeta{margin:10px 0 4px;padding:12px 14px 10px;border:1px solid #E8E8E1;border-radius:8px;background:#fff}
+  .sv-bcar--tarjeta .sv-bcar__msg{font-family:Halant,serif;font-weight:600;font-size:15px;line-height:1.25}
+  .sv-bcar__pista{display:flex;align-items:center}
+  .sv-bcar__tramo{position:relative;height:3px;background:#E8E8E1;border-radius:3px}
+  .sv-bcar__tramo i{border-radius:3px}
+  .sv-bcar__tramo:first-child{flex:0 0 calc(50% - 12px)}
   .sv-bcar__tramo:nth-child(3){flex:1 1 auto}
-  .sv-bcar__tramo i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:linear-gradient(100deg,#111 0%,#111 42%,#7d7d7d 50%,#111 58%,#111 100%);background-size:260% 100%;animation:sv-bcar-brillo 3.2s linear infinite;transition:width .8s cubic-bezier(.22,1,.36,1)}
-  .sv-bcar__tramo i::after,.sv-bcar__tramo i::before{content:'';position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--sv-b);opacity:0}
-  .sv-bcar__tramo i::after{box-shadow:0 0 0 2px #faf9f7;transform:scale(.4);transition:opacity .3s,transform .3s}
-  .sv-bcar__tramo i.is-foco::after{opacity:1;transform:scale(1)}
-  .sv-bcar__tramo i.is-suave{background:#cfcfcf;animation:none}
-  .sv-bcar__tramo i.is-foco::before{animation:sv-bcar-radar 2.4s cubic-bezier(.2,.6,.35,1) infinite}
-  .sv-bcar__hito{flex:0 0 32px;width:32px;height:32px;margin:0 -3px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #dcdcdc;color:var(--sv-g);position:relative;z-index:1;transition:background .35s,color .35s,border-color .35s}
-  .sv-bcar__hito svg{width:16px;height:16px;position:relative;z-index:1}
+  .sv-bcar__tramo i.is-suave{background:#C9C9C4}
+  .sv-bcar__hito{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #E8E8E1;color:#9A9A9A;transition:background .3s,color .3s,border-color .3s}
+  .sv-bcar__hito svg{width:13px;height:13px}
   .sv-bcar__hito .sv-ok{display:none}
-  .sv-bcar__hito.is-ok{background:var(--sv-n);border-color:var(--sv-n);color:#fff}
   .sv-bcar__hito.is-ok .sv-ok{display:block}
   .sv-bcar__hito.is-ok .sv-ic{display:none}
-  .sv-bcar__hito.is-sig{border-color:var(--sv-b);color:var(--sv-b)}
-  .sv-bcar__hito.is-sig::before{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--sv-b);animation:sv-bcar-onda 2.4s cubic-bezier(.2,.6,.35,1) infinite}
-  .sv-bcar__hito.is-pop{animation:sv-bcar-pop .55s cubic-bezier(.2,.9,.3,1.35)}
-  .sv-bcar__chispa{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--c,#7f1d2d);pointer-events:none;animation:sv-bcar-chispa .8s cubic-bezier(.15,.7,.3,1) forwards}
-  .sv-bcar__etq{display:flex;justify-content:space-between;margin-top:7px;padding-left:calc(50% - 48px);font-family:Assistant,sans-serif;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--sv-g)}
-  .sv-bcar__etq span{width:90px;text-align:center;transition:color .35s}
+  .sv-bcar__hito.is-sig{border-color:#000;color:#000}
+  .sv-bcar__hito.is-ok{background:#000;border-color:#000;color:#fff}
+  .sv-bcar__etq{display:flex;justify-content:space-between;margin-top:6px;padding-left:calc(50% - 30px);font:600 9.5px Assistant,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8C8C8C}
+  .sv-bcar__etq span{width:60px;text-align:center;transition:color .3s}
   .sv-bcar__etq span:last-child{width:auto;text-align:right}
-  .sv-bcar__etq .is-ok{color:var(--sv-n)}
-  @keyframes sv-bcar-brillo{0%{background-position:130% 0}100%{background-position:-130% 0}}
-  @keyframes sv-bcar-radar{0%{transform:scale(1);opacity:.5}80%,100%{transform:scale(3.2);opacity:0}}
-  @keyframes sv-bcar-onda{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(1.55);opacity:0}}
-  @keyframes sv-bcar-pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-  @keyframes sv-bcar-chispa{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-  @media (min-width:769px){.sv-bcar__msg{font-size:17.5px}}
-  @media (prefers-reduced-motion:reduce){.sv-bcar__tramo i{transition:none;animation:none;background:#111}.sv-bcar__tramo i.is-foco::before,.sv-bcar__hito.is-sig::before,.sv-bcar__hito.is-pop{animation:none}.sv-bcar__chispa{display:none}.sv-bcar__msg{transition:none}}
+  .sv-bcar__etq .is-ok{color:#000}
+  .sv-bcar--pasos.is-act{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0 8px}
+  .sv-bcar__cab{display:flex;flex-direction:column;gap:1px;margin-bottom:7px}
+  .sv-bcar__tit{font:600 9.5px Assistant,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8C8C8C;white-space:nowrap;transition:color .3s}
+  .sv-bcar__est{min-height:1.3em;font:600 13px/1.3 Assistant,sans-serif;color:#000;white-space:nowrap;transition:opacity .15s}
+  .sv-bcar__paso.is-ok .sv-bcar__tit{color:#000}
+  .sv-bcar__seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .sv-bcar__seg i,.sv-bcar__bar{position:relative;display:block;height:3px;overflow:hidden;border-radius:2px;background:#E8E8E1}
+  .sv-bcar__seg i::after{content:'';position:absolute;inset:0;background:#000;transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.25,.8,.25,1)}
+  .sv-bcar__seg i.is-on::after{transform:scaleX(1)}
+  @media (prefers-reduced-motion:reduce){.sv-bcar *,.sv-bcar *::after{transition:none!important}}
 </style>
-<div class="sv-bcar" id="sv-bcar" data-vacia
+<div class="sv-bcar" id="sv-bcar" data-estilo="{{ sv_bs }}" data-color="{{ sv_bk }}"
   data-umbral="{{ sv_bc }}"
   data-cart='{"n":{%- assign sv_n = 0 -%}{%- for i in cart.items -%}{%- unless i.gift_card -%}{%- assign sv_n = sv_n | plus: i.quantity -%}{%- endunless -%}{%- endfor -%}{{ sv_n }},"t":{{ cart.total_price }}}'
-  data-t='{%- if sv_ben -%}{"j1":"piece","jn":"pieces","a":"Add <b>{n} more {j}</b> and the third one is <b>free</b>","a1":"Add <b>1 more piece</b> and it&#39;s <b>free</b>","e":"3 for 2 unlocked. You&#39;re <b>{m}</b> away from free shipping","e0":"You&#39;re <b>{m}</b> away from free shipping","ok":"You&#39;ve got your <b>3 for 2</b> and <b>free shipping</b>","eok0":"<b>Free shipping</b> unlocked","eok":"Free shipping unlocked. Add <b>1 more piece</b> and it&#39;s <b>free</b>","eok2":"Free shipping unlocked. Add <b>{n} more pieces</b> for your 3 for 2","otra":"All unlocked. Add <b>1 more piece</b> and get <b>another one free</b>"}{%- else -%}{"j1":"joya","jn":"joyas","a":"Agrega <b>{n} {j} más</b> y la tercera va <b>gratis</b>","a1":"Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>","e":"3x2 listo. Estás a <b>{m}</b> del envío gratis","e0":"Estás a <b>{m}</b> del envío gratis","ok":"Tienes tu <b>3x2</b> y <b>envío gratis</b>","eok0":"<b>Envío gratis</b> desbloqueado","eok":"Envío gratis listo. Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>","eok2":"Envío gratis listo. Agrega <b>{n} joyas más</b> para tu 3x2","otra":"Todo listo. Agrega <b>1 joya más</b> y llévate <b>otra gratis</b>"}{%- endif -%}'
+  data-t='{%- if sv_ben -%}{"v":"Pick <b>3 pieces</b> and pay for just <b>2</b>. Free shipping over <b>{u}</b>","a":"Add <b>{n} more pieces</b> and the third one is <b>free</b>","a1":"Add <b>1 more piece</b> and it&#39;s <b>free</b>","e":"3 for 2 unlocked. You&#39;re <b>{m}</b> away from free shipping","e0":"You&#39;re <b>{m}</b> away from free shipping","ok":"You&#39;ve got your <b>3 for 2</b> and <b>free shipping</b>","eok0":"<b>Free shipping</b> unlocked","eok":"Free shipping unlocked. Add <b>1 more piece</b> and it&#39;s <b>free</b>","eok2":"Free shipping unlocked. Add <b>{n} more pieces</b> for your 3 for 2","otra":"All unlocked. Add <b>1 more piece</b> and get <b>another one free</b>","pv3":"Pick 3, pay for <b>2</b>","pve":"Over <b>{u}</b>","pa1":"Add <b>1 more piece</b>","pa":"Add <b>{n} more pieces</b>","pf":"<b>{m}</b> to go","pok":"Done ✓"}{%- else -%}{"v":"Elige <b>3 joyas</b> y paga solo <b>2</b>. Envío gratis desde <b>{u}</b>","a":"Agrega <b>{n} joyas más</b> y la tercera va <b>gratis</b>","a1":"Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>","e":"3x2 listo. Estás a <b>{m}</b> del envío gratis","e0":"Estás a <b>{m}</b> del envío gratis","ok":"Tienes tu <b>3x2</b> y <b>envío gratis</b>","eok0":"<b>Envío gratis</b> desbloqueado","eok":"Envío gratis listo. Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>","eok2":"Envío gratis listo. Agrega <b>{n} joyas más</b> para tu 3x2","otra":"Todo listo. Agrega <b>1 joya más</b> y llévate <b>otra gratis</b>","pv3":"Elige 3, paga <b>2</b>","pve":"Desde <b>{u}</b>","pa1":"Agrega <b>1 joya más</b>","pa":"Agrega <b>{n} joyas más</b>","pf":"Faltan <b>{m}</b>","pok":"Listo ✓"}{%- endif -%}'
   role="status" aria-live="polite">
-  <p class="sv-bcar__msg"></p>
-  <div class="sv-bcar__pista" aria-hidden="true">
-    <div class="sv-bcar__tramo"><i></i></div>
-    <span class="sv-bcar__hito" data-h="3"><svg class="sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx=".8"/><path d="M12 8v12.5M18.5 12v7.2a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V12M8 8a2.4 2.4 0 0 1 0-4.8C10.4 3.2 12 8 12 8s1.6-4.8 4-4.8A2.4 2.4 0 0 1 16 8"/></svg><svg class="sv-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
-    <div class="sv-bcar__tramo"><i></i></div>
-    <span class="sv-bcar__hito" data-h="e"><svg class="sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5h12v10H2zM14 9h4.2l3.3 3.4v3.1H14"/><circle cx="6" cy="17.8" r="1.8"/><circle cx="17.6" cy="17.8" r="1.8"/></svg><svg class="sv-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
+  {%- capture sv_l3 -%}{% if sv_ben %}3 for 2{% else %}3x2{% endif %}{%- endcapture -%}
+  {%- capture sv_le -%}{% if sv_ben %}Free shipping{% else %}Envío gratis{% endif %}{%- endcapture -%}
+  <div class="sv-bcar__v sv-bcar--tarjeta{% if sv_bs == 'tarjeta' %} is-act{% endif %}" data-v="tarjeta">
+    <p class="sv-bcar__msg"></p>
+    <div class="sv-bcar__pista" aria-hidden="true">
+      <div class="sv-bcar__tramo"><i></i></div>
+      <span class="sv-bcar__hito" data-h="3"><svg class="sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx=".8"/><path d="M12 8v12.5M18.5 12v7.2a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V12M8 8a2.4 2.4 0 0 1 0-4.8C10.4 3.2 12 8 12 8s1.6-4.8 4-4.8A2.4 2.4 0 0 1 16 8"/></svg><svg class="sv-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
+      <div class="sv-bcar__tramo"><i></i></div>
+      <span class="sv-bcar__hito" data-h="e"><svg class="sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5h12v10H2zM14 9h4.2l3.3 3.4v3.1H14"/><circle cx="6" cy="17.8" r="1.8"/><circle cx="17.6" cy="17.8" r="1.8"/></svg><svg class="sv-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
+    </div>
+    <div class="sv-bcar__etq" aria-hidden="true"><span data-l="3">{{ sv_l3 }}</span><span data-l="e">{{ sv_le }}</span></div>
   </div>
-  <div class="sv-bcar__etq" aria-hidden="true"><span data-l="3">{% if sv_ben %}3 for 2{% else %}3x2{% endif %}</span><span data-l="e">{% if sv_ben %}Free shipping{% else %}Envío gratis{% endif %}</span></div>
+  {%- for sv_v in (1..2) -%}
+    {%- if forloop.first -%}{%- assign sv_k = 'linea' -%}{%- else -%}{%- assign sv_k = 'banda' -%}{%- endif -%}
+  <div class="sv-bcar__v sv-bcar--{{ sv_k }}{% if sv_bs == sv_k %} is-act{% endif %}" data-v="{{ sv_k }}">
+    <p class="sv-bcar__msg"></p>
+    <div class="sv-bcar__lin" aria-hidden="true"><i></i><span class="sv-bcar__pt" data-h="3"></span><span class="sv-bcar__pt" data-h="e"></span></div>
+    <div class="sv-bcar__et" aria-hidden="true"><span data-l="3">{{ sv_l3 }}</span><span data-l="e">{{ sv_le }}</span></div>
+  </div>
+  {%- endfor -%}
+  <div class="sv-bcar__v sv-bcar--pasos{% if sv_bs == 'pasos' %} is-act{% endif %}" data-v="pasos">
+    <div class="sv-bcar__paso" data-p="3"><div class="sv-bcar__cab"><span class="sv-bcar__tit">{{ sv_l3 }}</span><span class="sv-bcar__est"></span></div><div class="sv-bcar__seg" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <div class="sv-bcar__paso" data-p="e"><div class="sv-bcar__cab"><span class="sv-bcar__tit">{{ sv_le }}</span><span class="sv-bcar__est"></span></div><div class="sv-bcar__bar" aria-hidden="true"><i></i></div></div>
+  </div>
 </div>
 <script src="{{ 'sv-barra-carrito.js' | asset_url }}" defer></script>
 {%- endif -%}

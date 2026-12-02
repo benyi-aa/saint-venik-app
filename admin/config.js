@@ -8,7 +8,7 @@
  * el mecanismo que ya está probado de punta a punta en esta app (se escribe
  * desde el panel, se lee desde Liquid), y no añade permisos nuevos.
  */
-import { gql, comprobarErrores } from './api.js?v=202612021503';
+import { gql, comprobarErrores } from './api.js?v=202612021616';
 
 export const TIPO_CONFIG = 'sv_configuracion';
 /* Shopify admite como mucho 40 campos por definición de metaobjeto y
@@ -142,6 +142,10 @@ const CAMPOS_CONFIG_2 = [
    * 80000 en CLP y 80 en USD. */
   { key: 'carrito_barra', name: 'Carrito: barra del 3x2 y envío gratis', type: 'single_line_text_field' },
   { key: 'envio_gratis', name: 'Carrito: envío gratis desde (monto)', type: 'number_decimal' },
+  /* 02-dic (ronda 3): estilo de la barra ('tarjeta' | 'linea' | 'banda' | 'pasos'; vacío = 'tarjeta')
+   * y color de lo destacado ('negro' | 'rojo' = rojo de ahorro #C20000; vacío = 'negro'). */
+  { key: 'carrito_estilo', name: 'Carrito: estilo de la barra', type: 'single_line_text_field' },
+  { key: 'carrito_color', name: 'Carrito: color de lo destacado', type: 'single_line_text_field' },
 ];
 
 /* Lo mismo que ya pinta hoy el embed con sus ajustes de fábrica: así mover la
@@ -435,6 +439,8 @@ export async function leerConfig() {
     carrito: {
       modo: ['si', 'no', 'prueba'].includes(campos.carrito_barra) ? campos.carrito_barra : 'prueba',
       envio: campos.envio_gratis ?? '',
+      estilo: ['tarjeta', 'linea', 'banda', 'pasos'].includes(campos.carrito_estilo) ? campos.carrito_estilo : 'tarjeta',
+      color: campos.carrito_color === 'rojo' ? 'rojo' : 'negro',
     },
   };
 }
@@ -488,7 +494,7 @@ export async function guardarTemporadaActiva(clave) {
 
 /* Barra del carrito (3x2 + envío gratis). Un monto vacío no se manda: el tema usa el de siempre. */
 export async function guardarCarrito(v) {
-  const campos = [{ key: 'carrito_barra', value: v.modo }];
+  const campos = [{ key: 'carrito_barra', value: v.modo }, { key: 'carrito_estilo', value: v.estilo }, { key: 'carrito_color', value: v.color }];
   if (v.envio !== '' && Number(v.envio) > 0) campos.push({ key: 'envio_gratis', value: String(Number(v.envio)) });
   return guardarCampos(campos);
 }

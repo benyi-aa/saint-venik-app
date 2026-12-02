@@ -1198,7 +1198,7 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   la llevas gratis»; 3x2 listo → «3x2 listo. Estás a $X del envío gratis»; las dos → «Tienes tu 3x2
   y envío gratis» (con 5, 8… joyas: «Agrega 1 joya más y llévate otra gratis»). Si el envío gratis
   llega antes que el 3x2 también se dice. En /en: «3 for 2», como el resto de .com.
-- **Sello SV:** tarjeta #faf9f7, mensaje en Halant 600 con lo importante en burdeo #7f1d2d,
+- **Sello SV (concepto A, reemplazado el 2-dic por la versión simple; ver más abajo):** tarjeta #faf9f7, mensaje en Halant 600 con lo importante en burdeo #7f1d2d,
   etiquetas en mayúsculas espaciadas (como DESCUENTOS/SUBTOTAL), relleno negro con un brillo
   metálico que lo recorre, el punto burdeo que late (el mismo radar del carrito vacío) en la punta
   del tramo que toca, la meta siguiente palpita en burdeo, al desbloquear una meta salta con
@@ -1242,3 +1242,14 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   existe en todas las temporadas: en Normal usa `sv-inicio-<colección>.jpg` y en Navidad la foto de
   Navidad de cada colección. Al pasarlo al tema: hoy el JS pone `data-vacia` y el CSS la esconde con
   `.drawer.is-empty`; hay que pintar el estado vacío en su lugar.
+- **En el tema (2-dic, tarde): versión simple, cuatro estilos.** El usuario dijo «sigamos con el
+  carrito» sin elegir uno, así que el snippet trae los cuatro (`.sv-bcar__v` con `data-v` =
+  `tarjeta`, `linea`, `banda`, `pasos`) y el JS deja solo el elegido. Campos nuevos en
+  `sv_configuracion_2`: `carrito_estilo` (vacío = `tarjeta`) y `carrito_color` (`negro`/`rojo`, el
+  rojo de ahorro #C20000; vacío = `negro`). Panel → Apariencia → Carrito: «Estilo» y «Lo destacado
+  en» (la sección aparece cuando existen los cuatro campos; «Crear lo que falta»). Para comparar sin
+  guardar: `?sv-vista=1&sv-estilo=linea` (y `&sv-color=rojo`), queda en la pestaña
+  (sessionStorage). Con el carrito vacío la barra se ve con «Elige 3 joyas y paga solo 2. Envío
+  gratis desde $80.000» (en /en «Pick 3 pieces and pay for just 2…»). Banda negra: márgenes
+  negativos con `--drawer-gutter` del tema (20 px / 30 px). Probado en .cl (0→4 joyas con
+  `cart:build`, los cuatro estilos, rojo) y .com /en (vacío). Sigue en vista previa.
