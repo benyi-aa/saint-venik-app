@@ -1177,3 +1177,44 @@ de oro; «Inferior a $40.000», solo productos bajo ese precio; etc.
   de la colección (`collection-header`) tiene la foto apagada en las plantillas en uso; las
   plantillas `no-promos` y `no-sidebar` la traen encendida por defecto y el panel lo advierte
   en esas colecciones.
+
+### Barra del carrito: 3x2 + envío gratis (2-dic)
+
+Pedido del usuario (referencia de un anuncio, «Buy 2 Get 1 + Free shipping»): una barra visible
+arriba del carrito con las dos metas, y que el monto del envío gratis se ajuste a cada precio nuevo.
+Luego pidió «más atractiva y dinámica, con el sello SV».
+
+- **Archivos del tema** (las dos tiendas, tema en vivo): `snippets/sv-barra-carrito.liquid`
+  (estilos, textos es/en y estado inicial en `data-*`), `assets/sv-barra-carrito.js` (dibuja y
+  repinta) y una línea en `snippets/cart-drawer.liquid` (`{% render 'sv-barra-carrito' %}` antes de
+  la franja `.item-bar`). Copia en `branding/tema-barra-carrito/`, con los `cart-drawer.liquid`
+  originales de cada tienda en `respaldo-cl/` y `respaldo-com/`.
+- **Cómo cuenta:** el 3x2 por cantidad de joyas (sin gift cards) y se da por listo solo si el
+  descuento de verdad se aplicó (título «LLEVA 3 PAGA 2» en .cl, «3POR2» en .com; la regla está en
+  `RE3`). El envío gratis mira `cart.total_price`, que **ya trae descontada la joya gratis**: por
+  eso, al pasar de 2 a 3 joyas, lo que falta casi no baja (la tercera va gratis). En .com con otra
+  moneda se multiplica por `Shopify.currency.rate`.
+- **Mensajes:** 1 joya → «Agrega 2 joyas más y la tercera va gratis»; 2 → «Agrega 1 joya más y te
+  la llevas gratis»; 3x2 listo → «3x2 listo. Estás a $X del envío gratis»; las dos → «Tienes tu 3x2
+  y envío gratis» (con 5, 8… joyas: «Agrega 1 joya más y llévate otra gratis»). Si el envío gratis
+  llega antes que el 3x2 también se dice. En /en: «3 for 2», como el resto de .com.
+- **Sello SV:** tarjeta #faf9f7, mensaje en Halant 600 con lo importante en burdeo #7f1d2d,
+  etiquetas en mayúsculas espaciadas (como DESCUENTOS/SUBTOTAL), relleno negro con un brillo
+  metálico que lo recorre, el punto burdeo que late (el mismo radar del carrito vacío) en la punta
+  del tramo que toca, la meta siguiente palpita en burdeo, al desbloquear una meta salta con
+  chispas y el monto que falta cuenta hasta el nuevo valor. Mientras el 3x2 no está listo, el tramo
+  del envío avanza en gris. Con «reducir movimiento» queda quieta.
+- **Se repinta** con los eventos del tema Impulse: `cart:updated` (trae el carrito), `cart:build`,
+  `ajaxProduct:added`, `cart:open` (piden `cart.js`).
+- **Panel:** Apariencia → «Carrito: barra del 3x2 y envío gratis». Campos de `sv_configuracion_2`:
+  `carrito_barra` (si/no/prueba; vacío = prueba) y `envio_gratis` (number_decimal, en la moneda de
+  la tienda; vacío = 80000 en CLP, 80 en USD). Se crean con «Crear lo que falta». Encendida,
+  esconde la franja «LLEVAS 1 PRODUCTO GRATIS» del tema (`.item-bar`).
+- **Montos del envío gratis (2-dic):** .cl lo cobra Amplifica/Blue Express por app (no hay regla
+  de Shopify ni descuento de envío); la tienda anuncia «Envío gratis en pedidos superiores a
+  $80.000» (barra de arriba, fichas, política). .com: Configuración → Envío, gratis desde
+  US$79.99–80 en todas las zonas. Ojo: Preguntas frecuentes de .cl dice $79.990 en un lugar y
+  $59.990 en otro. El ajuste `threshold` del tema (99990 / 100) es un resto viejo sin uso.
+- **Trampas:** `.sv-barra` ya es la barra de las transiciones entre páginas (fija, opacidad 0):
+  por eso estas clases son `sv-bcar`. La cabecera del cajón (`.drawer__fixed-header`) se encogía
+  dentro del flex y tapaba la primera joya: `flex-shrink:0`.

@@ -26,16 +26,16 @@
  * con "La capacidad no esta activada: publishable", y aqui no aporta nada: la
  * visibilidad en la tienda ya la decide PUBLIC_READ.
  */
-import { gql, comprobarErrores, capacidadActiva, enUnaPasada } from './api.js?v=202611142213';
-import { asegurarConfig, existeConfig, faltanCamposConfig } from './config.js?v=202611142213';
-import { faltaEstructuraColor, asegurarEstructuraColor } from './colores.js?v=202611142213';
-import { copiarArchivo } from './archivos.js?v=202611142213';
-import { faltaEstructuraEtiquetas, asegurarEstructuraEtiquetas } from './etiquetas.js?v=202611142213';
-import { faltaEstructuraFiltros, asegurarEstructuraFiltros } from './filtros.js?v=202611142213';
+import { gql, comprobarErrores, capacidadActiva, enUnaPasada } from './api.js?v=202612021503';
+import { asegurarConfig, existeConfig, faltanCamposConfig } from './config.js?v=202612021503';
+import { faltaEstructuraColor, asegurarEstructuraColor } from './colores.js?v=202612021503';
+import { copiarArchivo } from './archivos.js?v=202612021503';
+import { faltaEstructuraEtiquetas, asegurarEstructuraEtiquetas } from './etiquetas.js?v=202612021503';
+import { faltaEstructuraFiltros, asegurarEstructuraFiltros } from './filtros.js?v=202612021503';
 import {
   faltaEstructuraBeneficios, asegurarEstructuraBeneficios, sembrarBeneficios,
-} from './beneficios.js?v=202611142213';
-import { faltaEstructuraInicio, asegurarEstructuraInicio } from './inicio.js?v=202611142213';
+} from './beneficios.js?v=202612021503';
+import { faltaEstructuraInicio, asegurarEstructuraInicio } from './inicio.js?v=202612021503';
 
 export const TIPO_BLOQUE = 'bloque_guia';
 

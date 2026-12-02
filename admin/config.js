@@ -8,7 +8,7 @@
  * el mecanismo que ya está probado de punta a punta en esta app (se escribe
  * desde el panel, se lee desde Liquid), y no añade permisos nuevos.
  */
-import { gql, comprobarErrores } from './api.js?v=202611142213';
+import { gql, comprobarErrores } from './api.js?v=202612021503';
 
 export const TIPO_CONFIG = 'sv_configuracion';
 /* Shopify admite como mucho 40 campos por definición de metaobjeto y
@@ -136,6 +136,12 @@ const CAMPOS_CONFIG_2 = [
    * arriba, bloque 3X2, caja de oferta), en JSON { clave: { nombre, … } }. Lo
    * lee snippets/sv-temporada.liquid del tema. Ver admin/temporadas.js. */
   { key: 'temporadas', name: 'Temporadas: textos de cada una', type: 'json' },
+  /* 02-dic: barra del carrito con dos metas, el 3x2 y el envío gratis (snippet sv-barra-carrito del
+   * tema). 'si' / 'no' / 'prueba'; vacío = 'prueba'. El monto va en la moneda de la tienda y tiene
+   * que ser el mismo con que el envío queda en $0 (Shopify en .com, Amplifica en .cl); vacío =
+   * 80000 en CLP y 80 en USD. */
+  { key: 'carrito_barra', name: 'Carrito: barra del 3x2 y envío gratis', type: 'single_line_text_field' },
+  { key: 'envio_gratis', name: 'Carrito: envío gratis desde (monto)', type: 'number_decimal' },
 ];
 
 /* Lo mismo que ya pinta hoy el embed con sus ajustes de fábrica: así mover la
@@ -426,6 +432,10 @@ export async function leerConfig() {
       modo: ['si', 'no', 'prueba'].includes(campos.categorias_inicio) ? campos.categorias_inicio : 'prueba',
       temporada: campos.temporada || 'normal',
     },
+    carrito: {
+      modo: ['si', 'no', 'prueba'].includes(campos.carrito_barra) ? campos.carrito_barra : 'prueba',
+      envio: campos.envio_gratis ?? '',
+    },
   };
 }
 
@@ -474,6 +484,13 @@ export async function guardarTemporadas(datos) {
 
 export async function guardarTemporadaActiva(clave) {
   return guardarCampos([{ key: 'temporada', value: clave }]);
+}
+
+/* Barra del carrito (3x2 + envío gratis). Un monto vacío no se manda: el tema usa el de siempre. */
+export async function guardarCarrito(v) {
+  const campos = [{ key: 'carrito_barra', value: v.modo }];
+  if (v.envio !== '' && Number(v.envio) > 0) campos.push({ key: 'envio_gratis', value: String(Number(v.envio)) });
+  return guardarCampos(campos);
 }
 
 export async function guardarMenu(modo) {
