@@ -1227,3 +1227,10 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   «Cadena», C «Tus 3 joyas», D «Negro VIP», E «Medalla»), un carrito simulado común y selector de
   color: `branding/tema-barra-carrito/ideas/barra-carrito-ideas.html` (se arma desde una plantilla
   con las fotos de 4 joyas incrustadas). Ninguna de las nuevas está en el tema todavía.
+- **Ronda 3 (2-dic):** el usuario prefirió la A, pero «más minimalista, sin tanta animación (que el
+  camión no parpadee cuando es la meta siguiente), el texto más chico y los colores de la marca, no
+  los típicos de un diseño de Claude» (fondo crema, burdeo, dorado). Cuatro versiones de la A con
+  los colores del **tema** (blanco, negro #000/#111, bordes #E8E8E1, rojo de ahorro #C20000 opcional;
+  es lo que dice `config/settings_data.json`), frase de 13–15 px y una sola animación (la barra
+  avanza, los estados se funden, nada late): 1 «Línea», 2 «Tarjeta fina», 3 «Banda negra»,
+  4 «Pasos». Prototipo: `branding/tema-barra-carrito/ideas/barra-carrito-a-simple.html`.
