@@ -1218,3 +1218,12 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
 - **Trampas:** `.sv-barra` ya es la barra de las transiciones entre páginas (fija, opacidad 0):
   por eso estas clases son `sv-bcar`. La cabecera del cajón (`.drawer__fixed-header`) se encogía
   dentro del flex y tapaba la primera joya: `flex-shrink:0`.
+- **Concepto A guardado y más ideas (2-dic, tarde):** al usuario le gustó pero pidió más ideas, más
+  dinámicas, y preguntó de dónde salió el rojo. Lo que está en el tema es el **concepto A «Tarjeta»**,
+  congelado en `branding/tema-barra-carrito/concepto-a/` (snippet, js y `estados.png`). El burdeo
+  #7f1d2d **no está en el manual de marca**: salió del punto del carrito vacío y de Navidad. El
+  manual 2026 trae negro lavado #1C1C1C, blanco salino #FAFAF8 y dorado opaco #A8894D; las gráficas
+  del 3x2 y Black Friday usan rojo #D7191F. Prototipo interactivo con A y cuatro ideas nuevas (B
+  «Cadena», C «Tus 3 joyas», D «Negro VIP», E «Medalla»), un carrito simulado común y selector de
+  color: `branding/tema-barra-carrito/ideas/barra-carrito-ideas.html` (se arma desde una plantilla
+  con las fotos de 4 joyas incrustadas). Ninguna de las nuevas está en el tema todavía.
