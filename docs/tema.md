@@ -1269,3 +1269,17 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   3:1 sobre blanco. Para sumar uno con nombre a la lista: `COLORES_CARRITO` en `admin/app.js` y el
   `case` del snippet. Lo destacado = las palabras en negrita (montos, «gratis», «Listo ✓»); en Banda
   negra van siempre en blanco.
+- **Monto del envío gratis comprobado (2-dic, noche).** Se dejó escrito en `envio_gratis`: 80000 en
+  .cl y 80 en .com (antes quedaba vacío y el tema usaba esos mismos valores por defecto).
+  - .cl: no hay regla ni descuento de envío en Shopify; las tarifas las calcula la app de Amplifica.
+    Probado en el checkout (Los Militares 5620, Las Condes, sin pagar): $79.980 → Envío Estándar
+    $3.290; $80.980, $84.980 y $106.970 → GRATIS. Con 3 joyas en 3x2 ($96.970 antes, $76.980
+    después) cobra $3.290: Amplifica mide el total ya descontado, igual que la barra.
+  - .com: Configuración → Envío, perfil general: EE. UU., México/Chile y otras zonas cobran US$4.90
+    hasta US$79.99 y son gratis desde US$80.00; Colombia, Perú, UE y Sudáfrica son gratis desde
+    US$79.99. US$80 sirve para todas.
+  - Lo que se anuncia: .cl $80.000 (barra de arriba, fichas, política de envío y /pages/envios);
+    .com US$80 (fichas). Siguen desalineados: Preguntas frecuentes de .cl ($79.990 y $59.990),
+    la segunda sección de /pages/envios de .cl ($59.990) y /pages/envios y términos de .com
+    ($59.990 en español, US$59.90 en /en).
+  - La barra está activa en .cl, .cl/en, .com y .com/en (comprobado en el HTML de las cuatro).
