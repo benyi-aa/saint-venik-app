@@ -1,71 +1,75 @@
 /* Saint Venik · Panel de la app. Sin framework ni paso de compilacion: son
  * archivos estaticos que el admin de Shopify carga embebidos. */
-import { estaEmbebida, gql } from './api.js?v=202612021616';
+import { estaEmbebida, gql } from './api.js?v=202612021705';
 import {
   cargarColores, guardarColor, crearColor, borrarColor, problemasDe, ordenarComoLaTienda,
   guardarImagenColor, camposDeColor,
-} from './colores.js?v=202612021616';
+} from './colores.js?v=202612021705';
 import {
   leerConfig, guardarOrdenColores, guardarTextosBoton, guardarApariencia,
   guardarPildora, camposDeConfig, PILDORA_POR_DEFECTO,
   guardarDescuento, guardarMenu, guardarInicio, guardarCarrito, DESCUENTO_POR_DEFECTO, FORMATOS_DESCUENTO, textoDescuento, contarConDescuento,
   guardarTransicion, TRANSICION_POR_DEFECTO, guardarFiltrosConfig, FILTROS_POR_DEFECTO, asegurarConfig,
-} from './config.js?v=202612021616';
+} from './config.js?v=202612021705';
 import {
   FILTROS as FILTROS_PRODUCTO, cargarBotones, crearBoton, guardarBoton, borrarBoton,
   cargarProductosFiltro, guardarClasificacion, sugerir,
-} from './filtros.js?v=202612021616';
+} from './filtros.js?v=202612021705';
 import {
   buscarProductos, todosLosProductos, vincular, desvincular, sinHermano, sinColor, ponerEtiquetaColor, unirFamilia,
-} from './productos.js?v=202612021616';
-import { prepararNavidad } from './inicio.js?v=202612021616';
+} from './productos.js?v=202612021705';
+import { prepararNavidad } from './inicio.js?v=202612021705';
 import {
   prepararConjuntos, cargarConjuntos, cargarCatalogo, sugerirJoyas, calcular, estaAlDia, formatear, guardarConjunto,
   DESCUENTO_POR_DEFECTO as DESCUENTO_CONJUNTOS,
-} from './conjuntos.js?v=202612021616';
-import { quitarAguaDeColecciones } from './textos.js?v=202612021616';
-import { gruposDe, cargarFotos, cambiarFoto } from './fotos.js?v=202612021616';
+} from './conjuntos.js?v=202612021705';
+import { quitarAguaDeColecciones } from './textos.js?v=202612021705';
+import { gruposDe, cargarFotos, cambiarFoto } from './fotos.js?v=202612021705';
 import {
   leerTemporadas, guardarTemporadas, guardarTemporadaActiva, listaDe, claveDe, validarClave, PARTES as PARTES_TEMPORADA,
   efectivo, textosDeHoy, conIngles, aLocal, aUtc, colorValido, vistaPrevia,
-} from './temporadas.js?v=202612021616';
-import { subirArchivo, elegirDeBiblioteca, hayBiblioteca, copiarArchivo, reemplazarArchivo, traerArchivo } from './archivos.js?v=202612021616';
+} from './temporadas.js?v=202612021705';
+import { subirArchivo, elegirDeBiblioteca, hayBiblioteca, copiarArchivo, reemplazarArchivo, traerArchivo } from './archivos.js?v=202612021705';
 import {
   estadoEstructura, revisarEstructura, crearEstructura, cargarGuias, GUIAS_INICIALES,
   crearBloque, guardarBloque, borrarBloque, moverBloque, guardarGuia, guardarArchivoDeBloque, NOMBRE_TIPO,
   revisarReparto, crearGuia, TOPE_GUIAS, importarGuias,
-} from './guias.js?v=202612021616';
+} from './guias.js?v=202612021705';
 import {
   guiaHtml, coloresHtml, visible, etiquetaHtml, beneficiosHtml, estiloEtiqueta, conAlfa, iconoHtml,
-} from './vista-previa.js?v=202612021616';
+} from './vista-previa.js?v=202612021705';
 import {
   cargarColecciones, cargarEtiquetasDeTienda, esResta, sinSigno, TOPE_REFERENCIAS, resolverPartes,
-} from './asignacion.js?v=202612021616';
+} from './asignacion.js?v=202612021705';
 import {
   cargarEtiquetas, crearEtiqueta, guardarEtiqueta, borrarEtiqueta,
   cuantosAlcanza as alcanceEtiqueta, camposDeEtiqueta,
   FONDO_POR_DEFECTO, TEXTO_POR_DEFECTO,
   sincronizarTodas as sincronizarEtiquetas, resolverColeccionesAuto, CAMPOS_AUTO, cuantosAutomaticos,
-} from './etiquetas.js?v=202612021616';
+} from './etiquetas.js?v=202612021705';
 import {
   TIPOS_AUTO, autoEncendida, elegirAutomaticos, tocaRecalcular, HORAS_ENTRE_CALCULOS,
   CANTIDAD_POR_DEFECTO as CANTIDAD_AUTO, DIAS_POR_DEFECTO as DIAS_AUTO,
-} from './automaticas.js?v=202612021616';
+} from './automaticas.js?v=202612021705';
 import {
   cargarBeneficios, crearBeneficio, guardarBeneficio, borrarBeneficio,
   sincronizar as sincronizarBeneficio, cuantosAlcanza as alcanceBeneficio,
   guardarIconoImagen, camposDeBeneficio,
-} from './beneficios.js?v=202612021616';
-import { ICONOS, svgIcono } from './iconos.js?v=202612021616';
-import { revisarTienda } from './revision.js?v=202612021616';
-import { cargarColeccionesConFoto, cargarPlan, usaArchivo, altNueva, urlDeFoto, ponerFoto } from './colecciones-fotos.js?v=202612021616';
-import { GRUPOS, cargarIngles, guardarIngles, datosTienda } from './ingles.js?v=202612021616';
+} from './beneficios.js?v=202612021705';
+import { ICONOS, svgIcono } from './iconos.js?v=202612021705';
+import { revisarTienda } from './revision.js?v=202612021705';
+import { cargarColeccionesConFoto, cargarPlan, usaArchivo, altNueva, urlDeFoto, ponerFoto } from './colecciones-fotos.js?v=202612021705';
+import { GRUPOS, cargarIngles, guardarIngles, datosTienda } from './ingles.js?v=202612021705';
 
 /* La sella scripts/version.mjs al publicar. No se deduce de la URL porque ahora
  * la URL lleva un sello por minuto para saltarse la cache, no la version. */
-const VERSION = '202612021616';
+const VERSION = '202612021705';
 
 const pantalla = document.getElementById('pantalla');
+/* Colores con nombre para lo destacado de la barra del carrito (2-dic). Para sumar uno con nombre,
+ * agregarlo aquí y en el `case` de snippets/sv-barra-carrito.liquid; cualquier otro se elige con
+ * «Otro color» y se guarda como #rrggbb, sin tocar código. */
+const COLORES_CARRITO = [['negro', 'Negro', '#000000'], ['rojo', 'Rojo de ahorro de la tienda', '#c20000']];
 const aviso = document.getElementById('aviso');
 let temporizadorAviso = null;
 
@@ -978,10 +982,14 @@ async function pintarApariencia() {
             <s-option value="banda">Banda negra</s-option>
             <s-option value="pasos">Pasos</s-option>
           </s-select>
-          <s-select label="Lo destacado en" id="c-color">
-            <s-option value="negro">Negro</s-option>
-            <s-option value="rojo">Rojo de ahorro de la tienda</s-option>
+          <s-select label="Lo destacado en" id="c-color" details="Las palabras en negrita de la barra: lo que falta, «gratis», «Listo ✓». En Banda negra van siempre en blanco.">
+            ${COLORES_CARRITO.map(([k, t]) => `<s-option value="${k}">${t}</s-option>`).join('')}
+            <s-option value="otro">Otro color…</s-option>
           </s-select>
+          <div id="c-propio-caja" hidden>
+            <s-color-field label="Otro color" id="c-propio" value="${escapar(String(config.carrito?.color || '').startsWith('#') ? config.carrito.color : '#c20000')}"
+              details="Que sea oscuro: se lee sobre fondo blanco."></s-color-field>
+          </div>
           <s-number-field label="Envío gratis desde (${moneda})" id="c-envio" value="${escapar(String(config.carrito?.envio || (moneda === 'CLP' ? 80000 : 80)))}" min="0" step="${moneda === 'CLP' ? 1000 : 1}" details="Tiene que ser el mismo monto con que el envío queda gratis (en .cl lo cobra Amplifica; en .com, Configuración → Envío). Si cambia allá, cámbialo aquí y la barra se ajusta sola."></s-number-field>
         </s-grid>
         <p class="ayuda" id="c-enlace" hidden>Para verla antes de encenderla: <a target="_blank" rel="noopener" href="https://${escapar(tienda)}/?sv-vista=1">abre la tienda con este enlace</a>, agrega joyas al carrito y mira cómo avanza. Solo la ve quien entra por ahí.</p>
@@ -1764,6 +1772,17 @@ function sinCentinela(valor) {
   return valor === SIN_ICONO ? '' : valor;
 }
 
+/* «Otro color» de la barra del carrito: #rrggbb en minúsculas, y oscuro lo bastante para leerse
+ * sobre blanco (contraste de al menos 3:1; el rojo de ahorro da 5,9:1). */
+function colorDestacado(valor) {
+  const hex = colorPlano(valor, '').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error('Elige un color en «Otro color».');
+  const lin = (i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const luz = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  if (1.05 / (luz + 0.05) < 3) throw new Error('Ese color es muy claro: sobre el fondo blanco del carrito no se leería. Elige uno más oscuro.');
+  return hex;
+}
+
 function colorPlano(valor, porDefecto) {
   return partirAlfa(valor, { color: porDefecto, opacidad: 100 }).color;
 }
@@ -2477,15 +2496,20 @@ function conectarCarrito(carrito) {
   const el = (id) => document.getElementById(id);
   el('c-modo').value = carrito.modo;
   el('c-estilo').value = carrito.estilo;
-  el('c-color').value = carrito.color;
-  const refrescar = () => { el('c-enlace').hidden = el('c-modo').value !== 'prueba'; };
+  el('c-color').value = String(carrito.color).startsWith('#') ? 'otro' : carrito.color;
+  const refrescar = () => {
+    el('c-enlace').hidden = el('c-modo').value !== 'prueba';
+    el('c-propio-caja').hidden = el('c-color').value !== 'otro';
+  };
   el('c-modo').addEventListener('change', refrescar);
+  el('c-color').addEventListener('change', refrescar);
   refrescar();
   el('guardar-carrito').addEventListener('click', async (e) => {
     const boton = e.currentTarget;
     boton.loading = true;
     try {
       const v = { modo: el('c-modo').value || 'prueba', estilo: el('c-estilo').value || 'tarjeta', color: el('c-color').value || 'negro', envio: String(el('c-envio').value ?? '').trim() };
+      if (v.color === 'otro') v.color = colorDestacado(el('c-propio').value);
       await guardarCarrito(v);
       avisar(v.modo === 'si' ? 'Barra del carrito guardada y activa en la tienda'
         : v.modo === 'prueba' ? 'Barra del carrito guardada en vista previa' : 'Barra del carrito guardada (apagada)');

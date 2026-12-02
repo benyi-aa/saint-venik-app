@@ -7,7 +7,7 @@
     carrito_barra  = 'si' | 'no' | 'prueba' (vacío = 'prueba': solo con ?sv-vista=1)
     envio_gratis   = monto en la moneda de la tienda (vacío = 80000 en CLP, 80 en las demás)
     carrito_estilo = 'tarjeta' | 'linea' | 'banda' | 'pasos' (vacío = 'tarjeta')
-    carrito_color  = 'negro' | 'rojo' (color de lo destacado; vacío = 'negro')
+    carrito_color  = 'negro' | 'rojo' | '#rrggbb' (color de lo destacado; vacío = 'negro')
   Para mirar otro estilo sin cambiarlo: ?sv-estilo=linea (y ?sv-color=rojo), queda en la pestaña.
   La dibuja assets/sv-barra-carrito.js. El concepto anterior está en branding/tema-barra-carrito/
   concepto-a/. Detalle en docs/tema.md «Barra del carrito».
@@ -29,7 +29,19 @@
     else
       assign sv_bs = 'tarjeta'
   endcase
-  if sv_bk != 'rojo'
+  assign sv_bh = ''
+  if sv_bk.size == 7 and sv_bk contains '#'
+    assign sv_bh = sv_bk | downcase
+    assign sv_hx = sv_bh | remove_first: '#' | split: ''
+    for c in sv_hx
+      unless '0123456789abcdef' contains c
+        assign sv_bh = ''
+      endunless
+    endfor
+  endif
+  if sv_bh != ''
+    assign sv_bk = 'propio'
+  elsif sv_bk != 'rojo'
     assign sv_bk = 'negro'
   endif
   if sv_be == blank or sv_be == 0
@@ -113,7 +125,7 @@
   .sv-bcar__seg i.is-on::after{transform:scaleX(1)}
   @media (prefers-reduced-motion:reduce){.sv-bcar *,.sv-bcar *::after{transition:none!important}}
 </style>
-<div class="sv-bcar" id="sv-bcar" data-estilo="{{ sv_bs }}" data-color="{{ sv_bk }}"
+<div class="sv-bcar" id="sv-bcar" data-estilo="{{ sv_bs }}" data-color="{{ sv_bk }}"{% if sv_bh != '' %} style="--sv-am:{{ sv_bh }}"{% endif %}
   data-umbral="{{ sv_bc }}"
   data-cart='{"n":{%- assign sv_n = 0 -%}{%- for i in cart.items -%}{%- unless i.gift_card -%}{%- assign sv_n = sv_n | plus: i.quantity -%}{%- endunless -%}{%- endfor -%}{{ sv_n }},"t":{{ cart.total_price }}}'
   data-t='{%- if sv_ben -%}{"v":"Pick <b>3 pieces</b> and pay for just <b>2</b>. Free shipping over <b>{u}</b>","a":"Add <b>{n} more pieces</b> and the third one is <b>free</b>","a1":"Add <b>1 more piece</b> and it&#39;s <b>free</b>","e":"3 for 2 unlocked. You&#39;re <b>{m}</b> away from free shipping","e0":"You&#39;re <b>{m}</b> away from free shipping","ok":"You&#39;ve got your <b>3 for 2</b> and <b>free shipping</b>","eok0":"<b>Free shipping</b> unlocked","eok":"Free shipping unlocked. Add <b>1 more piece</b> and it&#39;s <b>free</b>","eok2":"Free shipping unlocked. Add <b>{n} more pieces</b> for your 3 for 2","otra":"All unlocked. Add <b>1 more piece</b> and get <b>another one free</b>","pv3":"Pick 3, pay for <b>2</b>","pve":"Over <b>{u}</b>","pa1":"Add <b>1 more piece</b>","pa":"Add <b>{n} more pieces</b>","pf":"<b>{m}</b> to go","pok":"Done ✓"}{%- else -%}{"v":"Elige <b>3 joyas</b> y paga solo <b>2</b>. Envío gratis desde <b>{u}</b>","a":"Agrega <b>{n} joyas más</b> y la tercera va <b>gratis</b>","a1":"Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>","e":"3x2 listo. Estás a <b>{m}</b> del envío gratis","e0":"Estás a <b>{m}</b> del envío gratis","ok":"Tienes tu <b>3x2</b> y <b>envío gratis</b>","eok0":"<b>Envío gratis</b> desbloqueado","eok":"Envío gratis listo. Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>","eok2":"Envío gratis listo. Agrega <b>{n} joyas más</b> para tu 3x2","otra":"Todo listo. Agrega <b>1 joya más</b> y llévate <b>otra gratis</b>","pv3":"Elige 3, paga <b>2</b>","pve":"Desde <b>{u}</b>","pa1":"Agrega <b>1 joya más</b>","pa":"Agrega <b>{n} joyas más</b>","pf":"Faltan <b>{m}</b>","pok":"Listo ✓"}{%- endif -%}'

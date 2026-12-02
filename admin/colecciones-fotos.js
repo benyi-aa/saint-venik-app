@@ -10,7 +10,7 @@
  * guarda. La foto que tenía cada colección el 14-nov está copiada en anteriores/ (lista en
  * anteriores/anteriores.json), así que «Volver a la anterior» siempre tiene de dónde sacarla.
  */
-import { gql, comprobarErrores } from './api.js?v=202612021616';
+import { gql, comprobarErrores } from './api.js?v=202612021705';
 
 const COLECCIONES = `
   query ColeccionesConFoto($cursor: String) {

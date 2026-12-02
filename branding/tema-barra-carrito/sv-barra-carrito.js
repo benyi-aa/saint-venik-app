@@ -27,7 +27,8 @@
   }
   var estilo = pedido('sv-estilo', ['tarjeta', 'linea', 'banda', 'pasos']) || el.dataset.estilo || 'tarjeta';
   var color = pedido('sv-color', ['negro', 'rojo']);
-  if (color) el.dataset.color = color;
+  /* El color propio (#rrggbb) va en style; si se pide negro o rojo por enlace, se quita. */
+  if (color) { el.dataset.color = color; el.style.removeProperty('--sv-am'); }
   var raiz = el.querySelector('[data-v="' + estilo + '"]') || el.querySelector('.sv-bcar__v');
   Array.prototype.forEach.call(el.querySelectorAll('.sv-bcar__v'), function (v) { if (v !== raiz) v.remove(); });
   raiz.classList.add('is-act');

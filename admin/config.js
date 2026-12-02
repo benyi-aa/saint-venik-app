@@ -8,7 +8,7 @@
  * el mecanismo que ya está probado de punta a punta en esta app (se escribe
  * desde el panel, se lee desde Liquid), y no añade permisos nuevos.
  */
-import { gql, comprobarErrores } from './api.js?v=202612021616';
+import { gql, comprobarErrores } from './api.js?v=202612021705';
 
 export const TIPO_CONFIG = 'sv_configuracion';
 /* Shopify admite como mucho 40 campos por definición de metaobjeto y
@@ -143,7 +143,8 @@ const CAMPOS_CONFIG_2 = [
   { key: 'carrito_barra', name: 'Carrito: barra del 3x2 y envío gratis', type: 'single_line_text_field' },
   { key: 'envio_gratis', name: 'Carrito: envío gratis desde (monto)', type: 'number_decimal' },
   /* 02-dic (ronda 3): estilo de la barra ('tarjeta' | 'linea' | 'banda' | 'pasos'; vacío = 'tarjeta')
-   * y color de lo destacado ('negro' | 'rojo' = rojo de ahorro #C20000; vacío = 'negro'). */
+   * y color de lo destacado ('negro' | 'rojo' = rojo de ahorro #C20000 | '#rrggbb' propio; vacío =
+   * 'negro'). */
   { key: 'carrito_estilo', name: 'Carrito: estilo de la barra', type: 'single_line_text_field' },
   { key: 'carrito_color', name: 'Carrito: color de lo destacado', type: 'single_line_text_field' },
 ];
@@ -440,7 +441,9 @@ export async function leerConfig() {
       modo: ['si', 'no', 'prueba'].includes(campos.carrito_barra) ? campos.carrito_barra : 'prueba',
       envio: campos.envio_gratis ?? '',
       estilo: ['tarjeta', 'linea', 'banda', 'pasos'].includes(campos.carrito_estilo) ? campos.carrito_estilo : 'tarjeta',
-      color: campos.carrito_color === 'rojo' ? 'rojo' : 'negro',
+      /* 'negro', 'rojo' o un color propio en #rrggbb (Otro color, en el panel). */
+      color: campos.carrito_color === 'rojo' ? 'rojo'
+        : /^#[0-9a-f]{6}$/i.test(campos.carrito_color || '') ? campos.carrito_color.toLowerCase() : 'negro',
     },
   };
 }

@@ -1261,3 +1261,11 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   el carrito cambiaba dos veces durante el fundido de 150 ms, el monto que falta quedaba con el valor
   viejo. `escribir()` ahora guarda la frase y el monto más nuevos (`nodo._t`, `nodo._f`) y los pone
   al terminar el fundido. Subido a los dos temas en vivo.
+- **Elegida: Pasos en rojo (2-dic, noche) y colores propios.** El usuario eligió la 4 (Pasos) con lo
+  destacado en rojo, activa en las dos tiendas, y pidió poder sumar colores más adelante. «Lo
+  destacado en» ahora trae Negro, Rojo de ahorro y «Otro color…» (campo de color): se guarda en
+  `carrito_color` como `#rrggbb` y el snippet lo pone en `style="--sv-am:…"` (`data-color="propio"`;
+  valida 7 caracteres hexadecimales en Liquid). El panel rechaza colores que no llegan a contraste
+  3:1 sobre blanco. Para sumar uno con nombre a la lista: `COLORES_CARRITO` en `admin/app.js` y el
+  `case` del snippet. Lo destacado = las palabras en negrita (montos, «gratis», «Listo ✓»); en Banda
+  negra van siempre en blanco.
