@@ -42,6 +42,11 @@ figure{margin:0;display:flex;flex-direction:column;gap:10px}
 .cap a{font-size:13.5px;color:var(--mut);white-space:nowrap}
 .tel{position:relative;aspect-ratio:375/700;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .pant{position:absolute;left:0;top:0;width:375px;height:700px;transform-origin:0 0}
+.elegir{height:46px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:700 15px Assistant,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
+.elegir[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+figure.is-elegida .tel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.eleccion{margin:0;padding-block:16px 0;font-size:16px;color:var(--mut)}
+.eleccion b{color:var(--ink);font-weight:700}
 .pie{padding-block:0 48px}
 .pie p{margin:0 0 8px;max-width:72ch;color:var(--mut);font-size:15px}
 .pie b{color:var(--ink)}
@@ -102,7 +107,7 @@ figure{margin:0;display:flex;flex-direction:column;gap:10px}
 
 <header class="band"><div class="in">
   <h1>Barra del carrito en la tienda</h1>
-  <p class="lede">El cajón del carrito de <b>saintvenik.cl en un teléfono</b>, con <b>el mismo código de la barra que ya está en el tema</b>. Las cuatro se mueven con el mismo carrito: se llena sola de 0 a 4 joyas, o maneja tú con − y +. La Tarjeta fina es la que viene por defecto.</p>
+  <p class="lede">El cajón del carrito de <b>saintvenik.cl en un teléfono</b>, con <b>el mismo código de la barra que ya está en el tema</b>. Las cuatro se mueven con el mismo carrito: se llena sola de 0 a 4 joyas, o maneja tú con − y +. Cuando sepas cuál te gusta, toca <b>«Quedarme con esta»</b> debajo de ese teléfono: queda guardada aquí, con el color de lo destacado que tengas puesto.</p>
 </div></header>
 
 <div class="ctrl band"><div class="in">
@@ -113,18 +118,19 @@ figure{margin:0;display:flex;flex-direction:column;gap:10px}
 </div></div>
 
 <main class="band"><div class="in">
+  <p class="eleccion" id="eleccion" role="status" aria-live="polite">Todavía no eliges ninguna.</p>
   <p class="dice" id="dice"></p>
   <div class="fila" id="fila">
-    <figure data-s="tarjeta"><div class="cap"><h2><span class="num">1</span>Tarjeta fina</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=tarjeta">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
-    <figure data-s="linea"><div class="cap"><h2><span class="num">2</span>Línea</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=linea">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
-    <figure data-s="banda"><div class="cap"><h2><span class="num">3</span>Banda negra</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=banda">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
-    <figure data-s="pasos"><div class="cap"><h2><span class="num">4</span>Pasos</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=pasos">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
+    <figure data-s="tarjeta"><div class="cap"><h2><span class="num">1</span>Tarjeta fina</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=tarjeta">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div><button class="elegir" aria-pressed="false">Quedarme con esta</button></figure>
+    <figure data-s="linea"><div class="cap"><h2><span class="num">2</span>Línea</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=linea">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div><button class="elegir" aria-pressed="false">Quedarme con esta</button></figure>
+    <figure data-s="banda"><div class="cap"><h2><span class="num">3</span>Banda negra</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=banda">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div><button class="elegir" aria-pressed="false">Quedarme con esta</button></figure>
+    <figure data-s="pasos"><div class="cap"><h2><span class="num">4</span>Pasos</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=pasos">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div><button class="elegir" aria-pressed="false">Quedarme con esta</button></figure>
   </div>
 </div></main>
 
 <footer class="band pie"><div class="in">
   <p><b>Joyas, precios y descuentos reales del catálogo .cl</b> (Cross Minimal Pendant Oro, Cadena Miami Cuban 3mm, Pulsera Miami Cuban 5mm y Cadena Tennis 5mm). El cajón está redibujado para comparar; la barra usa el mismo CSS y la misma lógica del tema. Faltan el carrusel «Tendencias del mes» y los botones reales.</p>
-  <p><b>«Abrir en la tienda»</b> muestra ese estilo en saintvenik.cl solo en esa pestaña, sin cambiar nada. Para dejar uno fijo: panel → Apariencia → Carrito.</p>
+  <p><b>«Abrir en la tienda»</b> muestra ese estilo, con el color elegido arriba, en saintvenik.cl solo en esa pestaña, sin cambiar nada. <b>Elegir aquí tampoco cambia la tienda:</b> Claude lee la elección y la deja puesta cuando se lo pidas.</p>
 </div></footer>
 
 <script>
@@ -250,7 +256,45 @@ function setAuto(on){clearInterval(timer);play.setAttribute('aria-pressed',on);p
 mas.addEventListener('click',()=>{setAuto(false);n=Math.min(MAX,n+1);render()});
 menos.addEventListener('click',()=>{setAuto(false);n=Math.max(0,n-1);render()});
 play.addEventListener('click',()=>setAuto(play.getAttribute('aria-pressed')!=='true'));
-document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-checked',x===b));render()}));
+/* ---- La elección: queda guardada en la página (db, eleccion/actual) para que Claude la lea ---- */
+const NOM={tarjeta:'Tarjeta fina',linea:'Línea',banda:'Banda negra',pasos:'Pasos'},NCOL={negro:'negro',rojo:'rojo de ahorro'};
+const eleEl=document.getElementById('eleccion');
+let elegida=null,cola=Promise.resolve();
+const valida=d=>d&&NOM[d.estilo]&&NCOL[d.color]?{estilo:d.estilo,color:d.color}:null;
+function pintarEleccion(nota){
+  fila.querySelectorAll('figure').forEach(f=>{const si=!!elegida&&f.dataset.s===elegida.estilo,b=f.querySelector('.elegir');f.classList.toggle('is-elegida',si);b.setAttribute('aria-pressed',si);b.textContent=si?'Elegida ✓':'Quedarme con esta'});
+  eleEl.textContent='';
+  if(!elegida){eleEl.textContent=nota||'Todavía no eliges ninguna.';return}
+  const b=document.createElement('b');b.textContent=NOM[elegida.estilo]+', destacado en '+NCOL[elegida.color];
+  eleEl.append('Tu elección: ',b,'. '+(nota||''));
+}
+function ponerColor(c){color=c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-checked',x.dataset.c===c));fila.querySelectorAll('figure').forEach(f=>{f.querySelector('.cap a').href=`https://saintvenik.cl/?sv-vista=1&sv-estilo=${f.dataset.s}&sv-color=${c}`})}
+const refP=(async()=>{try{const c=window.claude;if(!c||typeof c.use!=='function')return null;const d=await c.use('db');return d?d.doc('eleccion/actual'):null}catch(e){return null}})();
+function guardar(){
+  const v={estilo:elegida.estilo,color:elegida.color};
+  pintarEleccion('Guardando…');
+  cola=cola.then(async()=>{
+    const r=await refP;
+    if(!r){pintarEleccion('Quedó marcada en esta pantalla; escríbela en el chat para activarla.');return}
+    try{await r.set({estilo:v.estilo,color:v.color,en:new Date().toISOString()});pintarEleccion('Guardada. Avísale a Claude para dejarla en la tienda.')}
+    catch(e){pintarEleccion('No se pudo guardar; escríbela en el chat para activarla.')}
+  });
+}
+fila.querySelectorAll('.elegir').forEach(b=>b.addEventListener('click',()=>{elegida={estilo:b.closest('figure').dataset.s,color};guardar()}));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{ponerColor(b.dataset.c);render();if(elegida&&elegida.color!==color){elegida={estilo:elegida.estilo,color};guardar()}}));
+refP.then(r=>{
+  if(!r)return;
+  if(!elegida)eleEl.textContent='Buscando la elección guardada…';
+  const t=setTimeout(()=>{if(!elegida)eleEl.textContent='No se pudo leer la elección guardada; puedes elegir igual.'},10000);
+  r.onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(t);
+    if(s.metadata.hasPendingWrites)return;
+    const v=valida(s.exists?s.data():null);
+    if(v){elegida=v;if(color!==v.color){ponerColor(v.color);render()}pintarEleccion('Guardada. Avísale a Claude para dejarla en la tienda.')}
+    else if(!elegida)pintarEleccion();
+  },()=>{clearTimeout(t);if(!elegida)pintarEleccion()});
+});
+ponerColor(color);
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{temporada=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-checked',x===b));setAuto(false);n=0;render()}));
 render();setAuto(!quieto);
 }
