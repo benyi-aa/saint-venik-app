@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "branding/tema-barra-carrito/**/*.html"
+        ],
+        "createdAt": "2026-12-02T16:33:51.330Z",
+        "reason": "Agent: .ctrl is inset by .band (side padding) + .in (padding-block 10px); .cant holds 44px-wide −/+ buttons that inset the text; checked in screenshots at 1366 and 375 px"
+      }
+    ]
+  }
+}
