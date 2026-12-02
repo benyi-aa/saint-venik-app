@@ -1283,3 +1283,13 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
     la segunda sección de /pages/envios de .cl ($59.990) y /pages/envios y términos de .com
     ($59.990 en español, US$59.90 en /en).
   - La barra está activa en .cl, .cl/en, .com y .com/en (comprobado en el HTML de las cuatro).
+- **Textos públicos del envío gratis corregidos (2-dic, noche; pedido del usuario).** Todo a $80.000
+  en .cl y US$80 en .com:
+  - Tema (CLI, las dos tiendas): bloque FAQ de la sección `86a31094-…` en `templates/page.json`
+    (sale en /pages/envios y Términos de .com, y en /pages/envios y Preguntas Frecuentes de .cl);
+    la misma sección apagada en `page.embajadores.json`; el anuncio apagado de
+    `sections/header-group.json`; y en .cl la línea «Envío gratis en compras superiores a…» del
+    bloque `custom_dzRbmL` de `templates/product.json` (fichas con la plantilla por defecto).
+  - Admin de .cl → Páginas → Preguntas Frecuentes: «superior a $79.990» → «$80.000».
+  - Translate & Adapt de .com (Inglés → Plantillas → Page): «over $59.90 USD» → «over $80 USD».
+    No se tocaron las traducciones de las secciones apagadas.
