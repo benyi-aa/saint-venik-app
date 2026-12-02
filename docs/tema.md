@@ -1234,3 +1234,11 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   es lo que dice `config/settings_data.json`), frase de 13–15 px y una sola animación (la barra
   avanza, los estados se funden, nada late): 1 «Línea», 2 «Tarjeta fina», 3 «Banda negra»,
   4 «Pasos». Prototipo: `branding/tema-barra-carrito/ideas/barra-carrito-a-simple.html`.
+- **Carrito vacío (2-dic):** el usuario pidió que con el carrito vacío también aparezca algo que
+  invite a comprar. En el prototipo la barra ya no se esconde en 0: «Elige 3 joyas y paga solo 2.
+  Envío gratis desde $80.000» (en «Pasos»: «Elige 3, paga 2» / «Desde $80.000»), con la línea
+  vacía, encima del carrito vacío actual (`custom-collecion-cart-page.liquid`: título, 4 fotos de
+  colecciones, «236 personas están comprando ahora», botón a Best Sellers). Ese carrito vacío
+  existe en todas las temporadas: en Normal usa `sv-inicio-<colección>.jpg` y en Navidad la foto de
+  Navidad de cada colección. Al pasarlo al tema: hoy el JS pone `data-vacia` y el CSS la esconde con
+  `.drawer.is-empty`; hay que pintar el estado vacío en su lugar.

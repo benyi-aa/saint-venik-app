@@ -51,12 +51,28 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .alto b{color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* Cajón del carrito: colores del tema (.cl) */
-.dr{width:100%;max-width:340px;background:#fff;color:#000;border-radius:12px;overflow:hidden;border:1px solid #E8E8E1;box-shadow:0 12px 30px -16px rgba(0,0,0,.25);font-family:Assistant,sans-serif;display:flex;flex-direction:column}
+.dr{width:100%;max-width:340px;height:610px;background:#fff;color:#000;border-radius:12px;overflow:hidden;border:1px solid #E8E8E1;box-shadow:0 12px 30px -16px rgba(0,0,0,.25);font-family:Assistant,sans-serif;display:flex;flex-direction:column}
+.dr.vacia .dr-f{display:none}
 .dr-h{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 13px;border-bottom:1px solid #E8E8E1;font:600 21px/1 Halant,serif}
 .dr-h small{font:600 13px Assistant,sans-serif;color:#8C8C8C;margin-left:5px}
 .dr-h .x{font:400 24px/1 Assistant,sans-serif}
 .slot{padding:10px 12px 4px}
-.dr-items{padding:4px 16px;min-height:224px}
+.dr-items{flex:1;padding:4px 16px;overflow:hidden}
+/* Carrito vacío tal como está hoy en la tienda (fotos de Navidad, punto burdeo que late) */
+.cv{display:flex;flex-direction:column;gap:14px;height:100%;padding:12px 0 14px;text-align:center}
+.cv p{margin:0}
+.cv-t{font:600 22px/1.15 Halant,serif;letter-spacing:-.01em}
+.cv-s{margin-top:4px!important;font:600 10.5px Assistant,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#6B6B6B}
+.cv-g{display:grid;grid-template-columns:repeat(2,96px);justify-content:center;gap:10px 14px}
+.cv-g span{display:block;color:#000}
+.cv-f{display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f2f2f2}
+.cv-f img{display:block;width:100%;height:100%;object-fit:cover}
+.cv-n{display:block;margin-top:5px;font:600 12.5px Assistant,sans-serif}
+.cv-v{margin-top:auto!important;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;color:#1C1D1D}
+.cv-r{position:relative;flex:none;width:7px;height:7px;border-radius:50%;background:#7F1D2D}
+.cv-r::after{content:'';position:absolute;inset:0;border-radius:50%;background:#7F1D2D;animation:radar 2.4s cubic-bezier(.2,.6,.35,1) infinite}
+@keyframes radar{0%{transform:scale(1);opacity:.5}80%,100%{transform:scale(3.2);opacity:0}}
+.cv-b{height:44px;display:grid;place-items:center;background:#111;color:#fff;font:700 12px Assistant,sans-serif;letter-spacing:.18em}
 .fila{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F0F0EC}
 .fila img{width:48px;height:48px;border-radius:4px;object-fit:cover;background:#f4f4f4}
 .fn{display:flex;flex-direction:column}
@@ -76,7 +92,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* Común: una sola animación, la barra que avanza; los cambios de estado se funden, nada parpadea */
 .msg{margin:0 0 10px;min-height:1.3em;text-align:center;color:#000;transition:opacity .15s}
 .msg.sale{opacity:0}
-.msg b{font-weight:700;color:var(--am)}
+.msg b{font-weight:700;color:var(--am);white-space:nowrap}
 .msg .m{white-space:nowrap}
 .ic,.okk{display:grid;place-items:center}
 .okk{display:none}
@@ -141,16 +157,21 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .v4 .seg i.on::after{transform:scaleX(1)}
 .v4 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:#000;transition:width .6s cubic-bezier(.25,.8,.25,1)}
 
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.cv-r::after{animation:none}}
 </style>
 
 <header class="band"><div class="in">
   <h1>Barra del carrito: la A, más simple</h1>
-  <p class="lede">Cuatro versiones de la A con los <b>colores del tema</b> de la tienda (blanco, negro, el gris de los bordes #E8E8E1 y, si quieres, el rojo de ahorro #C20000), <b>texto más chico</b> y <b>una sola animación</b>: la barra que avanza. Nada parpadea ni late. Joyas de ejemplo del catálogo .cl.</p>
+  <p class="lede">Cuatro versiones de la A con los <b>colores del tema</b> de la tienda (blanco, negro, el gris de los bordes #E8E8E1 y, si quieres, el rojo de ahorro #C20000), <b>texto más chico</b> y <b>una sola animación</b>: la barra que avanza. Nada parpadea ni late. <b>Con el carrito vacío la barra ya no se esconde:</b> invita a empezar el 3x2, encima del carrito vacío que tiene hoy la tienda. Joyas de ejemplo del catálogo .cl.</p>
   <div class="tonos" role="radiogroup" aria-label="Color de los destacados">
     <span>Destacados en</span>
     <button class="tono" role="radio" aria-checked="true" data-am="#000000" style="--c:#000000"><i></i>Negro</button>
     <button class="tono" role="radio" aria-checked="false" data-am="#C20000" style="--c:#C20000"><i></i>Rojo de ahorro de la tienda</button>
+  </div>
+  <div class="tonos temp" role="radiogroup" aria-label="Fotos del carrito vacío" style="margin-top:10px">
+    <span>Carrito vacío con fotos de</span>
+    <button class="tono" role="radio" aria-checked="true" data-t="navidad">Navidad (hoy)</button>
+    <button class="tono" role="radio" aria-checked="false" data-t="normal">Temporada normal</button>
   </div>
 </div></header>
 
@@ -193,6 +214,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 <script>
 {
 const IMG={p1:'__P1__',p2:'__P2__',p3:'__P3__',p4:'__P4__'};
+const COL={navidad:[['Colgantes','__COLGANTES__'],['Cadenas','__CADENAS__'],['Anillos','__ANILLOS__'],['Pulseras','__PULSERAS__']],normal:[['Colgantes','__N-COLGANTES__'],['Cadenas','__N-CADENAS__'],['Anillos','__N-ANILLOS__'],['Pulseras','__N-PULSERAS__']]};
+let temporada='navidad';
 const CAT=[{id:'p1',nom:'Cross Minimal Pendant Oro',p:29990},{id:'p2',nom:'Cadena Miami Cuban 3mm',p:19990},{id:'p3',nom:'Pulsera Miami Cuban 5mm',p:21990},{id:'p4',nom:'Cadena Tennis 5mm',p:54990}];
 const META=80000,MAX=6;
 const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -202,7 +225,7 @@ const TRUCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
 
 /* Textos: los mismos del tema (.cl en español). */
-const T={a:'Agrega <b>{n} joyas más</b> y la tercera va <b>gratis</b>',a1:'Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>',e:'3x2 listo. Estás a <b>{m}</b> del envío gratis',ok:'Tienes tu <b>3x2</b> y <b>envío gratis</b>',eok:'Envío gratis listo. Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>',eok2:'Envío gratis listo. Agrega <b>{n} joyas más</b> para tu 3x2',otra:'Todo listo. Agrega <b>1 joya más</b> y llévate <b>otra gratis</b>'};
+const T={v:'Elige <b>3 joyas</b> y paga solo <b>2</b>. Envío gratis desde <b>'+$m(META)+'</b>',a:'Agrega <b>{n} joyas más</b> y la tercera va <b>gratis</b>',a1:'Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>',e:'3x2 listo. Estás a <b>{m}</b> del envío gratis',ok:'Tienes tu <b>3x2</b> y <b>envío gratis</b>',eok:'Envío gratis listo. Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>',eok2:'Envío gratis listo. Agrega <b>{n} joyas más</b> para tu 3x2',otra:'Todo listo. Agrega <b>1 joya más</b> y llévate <b>otra gratis</b>'};
 function mensaje(n,ok3,okE){
   const f3=ok3?0:Math.max(1,3-n);
   if(!okE) return ok3?T.e:(f3===1?T.a1:T.a.replace('{n}',f3));
@@ -217,7 +240,7 @@ function estado(n){
   const lines=[];units.forEach(i=>{let l=lines.find(x=>x.i===i);if(!l){l={i,q:0,f:0};lines.push(l)}l.q++});
   baratas.forEach(i=>{lines.find(l=>l.i===i).f++});
   const ok3=n>=3,okE=total>=META;
-  return {n,sub,nf,free,total,ok3,okE,lines,falta:Math.max(0,META-total),p3:ok3?1:Math.min(n,2)/3,pE:Math.min(1,total/META),foco:!ok3?0:(!okE?1:-1),msg:n?mensaje(n,ok3,okE):''};
+  return {n,sub,nf,free,total,ok3,okE,lines,falta:Math.max(0,META-total),p3:ok3?1:Math.min(n,2)/3,pE:Math.min(1,total/META),foco:!ok3?0:(!okE?1:-1),msg:n?mensaje(n,ok3,okE):T.v};
 }
 
 function contar(s,a,b){
@@ -260,8 +283,8 @@ draw(r,S){
   p3.querySelectorAll('.seg i').forEach((x,k)=>x.classList.toggle('on',k<llenos));
   pe.querySelector('.bar i').style.width=S.pE*100+'%';
   p3.classList.toggle('ok',S.ok3);pe.classList.toggle('ok',S.okE);
-  escribir(p3.querySelector('.est'),S.ok3?'Listo ✓':(3-S.n===1?'Agrega <b>1 joya más</b>':`Agrega <b>${3-S.n} joyas más</b>`),0);
-  escribir(pe.querySelector('.est'),S.okE?'Listo ✓':'Faltan <b>{m}</b>',S.falta);
+  escribir(p3.querySelector('.est'),!S.n?'Elige 3, paga <b>2</b>':S.ok3?'Listo ✓':(3-S.n===1?'Agrega <b>1 joya más</b>':`Agrega <b>${3-S.n} joyas más</b>`),0);
+  escribir(pe.querySelector('.est'),!S.n?'Desde <b>'+$m(META)+'</b>':S.okE?'Listo ✓':'Faltan <b>{m}</b>',S.falta);
 }}
 };
 
@@ -270,7 +293,7 @@ const cards=[...document.querySelectorAll('.card[data-k]')];
 cards.forEach(c=>{c.querySelector('.mock').innerHTML=DR;c.querySelector('.slot').innerHTML=K[c.dataset.k].html});
 
 function filas(S){
-  if(!S.n)return '<p class="vacio">Tu carrito está vacío</p>';
+  if(!S.n)return `<div class="cv"><div><p class="cv-t">Tu carrito está vacío</p><p class="cv-s">Explora nuestras joyas</p></div><div class="cv-g">${COL[temporada].map(([t,src])=>`<span><span class="cv-f"><img src="${src}" alt=""></span><span class="cv-n">${t}</span></span>`).join('')}</div><p class="cv-v"><span class="cv-r"></span>236 personas están comprando ahora</p><div class="cv-b">COMPRAR ACCESORIOS →</div></div>`;
   return S.lines.slice(0,3).map(l=>{
     const c=CAT[l.i],full=l.q*c.p,tot=(l.q-l.f)*c.p;
     const pr=l.f?`<s>${$m(full)}</s><b class="rj">${tot?$m(tot):'Gratis'}</b>`:`<b>${$m(full)}</b>`;
@@ -279,21 +302,20 @@ function filas(S){
 }
 
 const nj=document.getElementById('nj'),suma=document.getElementById('suma'),menos=document.getElementById('menos'),mas=document.getElementById('mas'),play=document.getElementById('play');
-let n=2,tm=0;
-function medir(){cards.forEach(c=>{const s=c.querySelector('.slot');c.querySelector('[data-alto]').textContent=s.hidden?'—':s.offsetHeight+' px'})}
+let n=0,tm=0;
+function medir(){cards.forEach(c=>{c.querySelector('[data-alto]').textContent=c.querySelector('.slot').offsetHeight+' px'})}
 function render(){
   const S=estado(n);
   cards.forEach(c=>{
-    const k=c.dataset.k,slot=c.querySelector('.slot');
-    if(!S.n){if(!slot.hidden){slot.hidden=true;slot.innerHTML=K[k].html}}
-    else{if(slot.hidden){slot.hidden=false;void slot.offsetWidth}K[k].draw(slot.firstElementChild,S)}
+    K[c.dataset.k].draw(c.querySelector('.slot').firstElementChild,S);
+    c.querySelector('.dr').classList.toggle('vacia',!S.n);
     c.querySelector('.dr-items').innerHTML=filas(S);
     const tb=c.querySelector('.tot b');contar(tb,tb._v??null,S.total);tb._v=S.total;
     c.querySelector('.dr-h small').textContent=S.n?`(${S.n})`:'';
   });
   nj.textContent=S.n===1?'1 joya':S.n+' joyas';
   menos.disabled=!S.n;mas.disabled=S.n>=MAX;
-  suma.innerHTML=!S.n?'Carrito vacío: la barra se esconde.':`<span>Subtotal ${$m(S.sub)}</span>${S.free?` · <span>3x2 −${$m(S.free)}</span>`:''} · <span>Total <b>${$m(S.total)}</b></span> · ${S.okE?'<b>Envío gratis</b>':`<span>Faltan ${$m(S.falta)} para envío gratis</span>`}`;
+  suma.innerHTML=!S.n?'Carrito vacío: la barra invita a empezar el 3x2.':`<span>Subtotal ${$m(S.sub)}</span>${S.free?` · <span>3x2 −${$m(S.free)}</span>`:''} · <span>Total <b>${$m(S.total)}</b></span> · ${S.okE?'<b>Envío gratis</b>':`<span>Faltan ${$m(S.falta)} para envío gratis</span>`}`;
   clearTimeout(tm);tm=setTimeout(medir,700);
 }
 const SEC=[1,2,3,4,5,0];let timer=0;
@@ -301,9 +323,14 @@ function setAuto(on){clearInterval(timer);play.setAttribute('aria-pressed',on);p
 mas.addEventListener('click',()=>{setAuto(false);n=Math.min(MAX,n+1);render()});
 menos.addEventListener('click',()=>{setAuto(false);n=Math.max(0,n-1);render()});
 play.addEventListener('click',()=>setAuto(play.getAttribute('aria-pressed')!=='true'));
-document.querySelectorAll('.tono').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.tono[data-am]').forEach(b=>b.addEventListener('click',()=>{
   document.documentElement.style.setProperty('--am',b.dataset.am);
-  document.querySelectorAll('.tono').forEach(x=>x.setAttribute('aria-checked',x===b));
+  document.querySelectorAll('.tono[data-am]').forEach(x=>x.setAttribute('aria-checked',x===b));
+}));
+document.querySelectorAll('.tono[data-t]').forEach(b=>b.addEventListener('click',()=>{
+  temporada=b.dataset.t;
+  document.querySelectorAll('.tono[data-t]').forEach(x=>x.setAttribute('aria-checked',x===b));
+  setAuto(false);n=0;render();
 }));
 void document.body.offsetHeight;
 setTimeout(()=>{render();setAuto(!quieto)},250);
