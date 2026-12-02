@@ -1,0 +1,257 @@
+<title>Barra del carrito en la tienda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Halant:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the team compares four live versions and picks one
+   IDEA the store's own cart drawer on four phones, moved by one shared cart, with the theme's real bar code
+   PICTURE four phone screens side by side, the bar filling as jewels drop into the cart
+   COLOUR the store's palette: white, black, border grey #E8E8E1, savings red #C20000
+   TYPE Halant 600 + Assistant, the store's pair
+   LAYOUT title, sticky cart controls, four phones in a row on a laptop; a snap scroller of phones on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E0E0E);--ink:light-dark(#000000,#F2F2F2);--mut:light-dark(#6B6B6B,#9A9A9A);--line:light-dark(#E8E8E1,#2A2A2A);--card:light-dark(#F3F3F1,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+header.band{padding-block:clamp(28px,4vw,48px) 14px}
+h1{margin:0 0 10px;font:600 clamp(32px,4.6vw,46px)/1.05 Halant,Georgia,serif;letter-spacing:-.02em}
+.lede{margin:0;max-width:70ch;font-size:17px;color:var(--mut)}
+.lede b{color:var(--ink)}
+.ctrl{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-block:1px solid var(--line)}
+body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.ctrl .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.cant{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.cant button{width:44px;height:42px;border:0;background:none;color:var(--ink);font:500 24px/1 Assistant,sans-serif;cursor:pointer;border-radius:999px}
+.cant button:disabled{opacity:.3;cursor:default}
+.cant output{min-width:76px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.play{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:700 14px Assistant,sans-serif;cursor:pointer}
+.play[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grupo{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.grupo button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13.5px Assistant,sans-serif;cursor:pointer;white-space:nowrap}
+.grupo button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dice{margin:0;padding-block:14px 0;font-size:15px;color:var(--mut);min-height:2.4em}
+.dice b{color:var(--ink);font-weight:600}
+.fila{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-block:14px 36px}
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.cap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px}
+.cap h2{margin:0;font:600 21px/1.15 Halant,Georgia,serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 12px Assistant,sans-serif;flex:none}
+.cap a{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.tel{position:relative;aspect-ratio:375/700;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.pant{position:absolute;left:0;top:0;width:375px;height:700px;transform-origin:0 0}
+.pie{padding-block:0 48px}
+.pie p{margin:0 0 8px;max-width:72ch;color:var(--mut);font-size:15px}
+.pie b{color:var(--ink)}
+@media (max-width:900px){
+  .fila{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
+  figure{flex:0 0 min(78vw,320px);scroll-snap-align:start}
+}
+
+/* Cajón del carrito de la tienda (Impulse), dibujado a 375 px como en el teléfono */
+.dr{--drawer-gutter:20px;height:100%;display:flex;flex-direction:column;background:#fff;color:#000;font-family:Assistant,sans-serif}
+.dr-h{flex:none;height:70px;margin:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E8E8E1}
+.bolsa{position:relative;width:24px;height:28px}
+.bolsa svg{display:block;width:24px;height:28px}
+.bolsa b{position:absolute;left:0;right:0;top:9px;text-align:center;font:600 11px/1 Assistant,sans-serif}
+.dr-x svg{display:block;width:20px;height:20px}
+.dr-fx{flex:none;padding:0 20px}
+.dr-b{flex:1;min-height:0;overflow:hidden;padding:4px 20px 0}
+.it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid #E8E8E1;animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(-6px)}}
+.it-img{display:flex;align-items:flex-start;justify-content:center}
+.it-img img{width:86px;height:86px;object-fit:cover}
+.it-n{margin:0 0 4px;font:300 18px/1.3 Assistant,sans-serif}
+.it-p{margin:0;font-size:14.5px}
+.it-p s,.it-r s{color:#8C8C8C}
+.it-t{margin:2px 0 0;font-size:14px}
+.it-t b{font-weight:700}
+.it-t span{color:#9A9A9A}
+.it-q{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}
+.st{display:inline-flex;align-items:center;gap:14px;height:30px;padding:0 10px;border:1px solid #E8E8E1;font-size:15px}
+.st i{font-style:normal;font-size:17px}
+.tr-ic{width:18px;height:18px;margin-left:10px;vertical-align:middle}
+.it-r{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:14.5px;line-height:1.2}
+.it-r em{font-style:normal;color:#C20000;font-size:12px;letter-spacing:.02em;text-transform:uppercase;max-width:110px}
+.it-r .cero{color:#C20000}
+.dr-f{flex:none;padding:12px 20px 16px;border-top:1px solid #E8E8E1}
+.f-l{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:4px}
+.f-l span{letter-spacing:.3em;font-size:12.5px}
+.f-l s{color:#C20000;margin-right:6px}
+.gar{margin:8px 0 10px;text-align:center;font-size:12.5px;color:#7B7B7B}
+.pagar{height:46px;display:grid;place-items:center;border-radius:6px;background:#000;color:#fff;font-size:16px}
+.vac{display:flex;flex-direction:column;gap:16px;height:100%;padding:18px 0 16px;text-align:center}
+.vac p{margin:0}
+.v-t{font:600 25px/1.15 Halant,serif;letter-spacing:-.01em}
+.v-s{margin-top:6px!important;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6B6B6B}
+.v-g{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.v-g img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.v-g span{display:block;margin-top:6px;font-size:14.5px}
+.v-v{margin-top:auto!important;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13.5px;color:#1C1D1D}
+.v-v i{position:relative;width:7px;height:7px;border-radius:50%;background:#7F1D2D}
+.v-v i::after{content:'';position:absolute;inset:0;border-radius:50%;background:#7F1D2D;animation:radar 2.4s cubic-bezier(.2,.6,.35,1) infinite}
+@keyframes radar{0%{transform:scale(1);opacity:.5}80%,100%{transform:scale(3.2);opacity:0}}
+.v-b{height:46px;display:grid;place-items:center;background:#111;color:#fff;font-size:13px;letter-spacing:.18em}
+@media (prefers-reduced-motion:reduce){.it{animation:none}.v-v i::after{animation:none}}
+
+/* Barra: el mismo CSS del tema (snippets/sv-barra-carrito.liquid) */
+/*__CSS_BARRA__*/
+</style>
+
+<header class="band"><div class="in">
+  <h1>Barra del carrito en la tienda</h1>
+  <p class="lede">El cajón del carrito de <b>saintvenik.cl en un teléfono</b>, con <b>el mismo código de la barra que ya está en el tema</b>. Las cuatro se mueven con el mismo carrito: se llena sola de 0 a 4 joyas, o maneja tú con − y +. La Tarjeta fina es la que viene por defecto.</p>
+</div></header>
+
+<div class="ctrl band"><div class="in">
+  <div class="cant"><button id="menos" aria-label="Quitar una joya">−</button><output id="nj">0 joyas</output><button id="mas" aria-label="Agregar una joya">+</button></div>
+  <button id="play" class="play" aria-pressed="true">Pausar</button>
+  <span class="grupo" role="radiogroup" aria-label="Color de lo destacado">Destacado <button role="radio" aria-checked="true" data-c="negro">Negro</button><button role="radio" aria-checked="false" data-c="rojo">Rojo de ahorro</button></span>
+  <span class="grupo" role="radiogroup" aria-label="Fotos del carrito vacío">Vacío con fotos de <button role="radio" aria-checked="true" data-t="navidad">Navidad</button><button role="radio" aria-checked="false" data-t="normal">Normal</button></span>
+</div></div>
+
+<main class="band"><div class="in">
+  <p class="dice" id="dice"></p>
+  <div class="fila" id="fila">
+    <figure data-s="tarjeta"><div class="cap"><h2><span class="num">1</span>Tarjeta fina</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=tarjeta">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
+    <figure data-s="linea"><div class="cap"><h2><span class="num">2</span>Línea</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=linea">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
+    <figure data-s="banda"><div class="cap"><h2><span class="num">3</span>Banda negra</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=banda">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
+    <figure data-s="pasos"><div class="cap"><h2><span class="num">4</span>Pasos</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=pasos">Abrir en la tienda</a></div><div class="tel"><div class="pant"></div></div></figure>
+  </div>
+</div></main>
+
+<footer class="band pie"><div class="in">
+  <p><b>Joyas, precios y descuentos reales del catálogo .cl</b> (Cross Minimal Pendant Oro, Cadena Miami Cuban 3mm, Pulsera Miami Cuban 5mm y Cadena Tennis 5mm). El cajón está redibujado para comparar; la barra usa el mismo CSS y la misma lógica del tema. Faltan el carrusel «Tendencias del mes» y los botones reales.</p>
+  <p><b>«Abrir en la tienda»</b> muestra ese estilo en saintvenik.cl solo en esa pestaña, sin cambiar nada. Para dejar uno fijo: panel → Apariencia → Carrito.</p>
+</div></footer>
+
+<script>
+{
+const IMG={p1:'__P1__',p2:'__P2__',p3:'__P3__',p4:'__P4__'};
+const COL={navidad:[['Colgantes','__COLGANTES__'],['Cadenas','__CADENAS__'],['Anillos','__ANILLOS__'],['Pulseras','__PULSERAS__']],normal:[['Colgantes','__N-COLGANTES__'],['Cadenas','__N-CADENAS__'],['Anillos','__N-ANILLOS__'],['Pulseras','__N-PULSERAS__']]};
+/* En el orden en que se agregan; precio y precio tachado de la tienda (2-dic). */
+const CAT=[{id:'p1',nom:'Cross Minimal Pendant Oro',p:29990,c:44990,t:''},{id:'p2',nom:'Cadena Miami Cuban 3mm',p:19990,c:31990,t:'Tamaño:|50CM'},{id:'p3',nom:'Pulsera Miami Cuban 5mm',p:21990,c:26990,t:'TAMAÑO:|19CM'},{id:'p4',nom:'Cadena Tennis 5mm',p:54990,c:69990,t:'Tamaño:|55CM'}];
+const META=80000,MAX=4;
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $m=v=>'$'+Math.round(v).toLocaleString('en-US');
+let temporada='navidad',color='negro';
+document.documentElement.classList.add('sv-bc');
+
+/* ---- La barra: la lógica de assets/sv-barra-carrito.js, una por teléfono ---- */
+const TXT={v:'Elige <b>3 joyas</b> y paga solo <b>2</b>. Envío gratis desde <b>{u}</b>',a:'Agrega <b>{n} joyas más</b> y la tercera va <b>gratis</b>',a1:'Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>',e:'3x2 listo. Estás a <b>{m}</b> del envío gratis',e0:'Estás a <b>{m}</b> del envío gratis',ok:'Tienes tu <b>3x2</b> y <b>envío gratis</b>',eok0:'<b>Envío gratis</b> desbloqueado',eok:'Envío gratis listo. Agrega <b>1 joya más</b> y te la llevas <b>gratis</b>',eok2:'Envío gratis listo. Agrega <b>{n} joyas más</b> para tu 3x2',otra:'Todo listo. Agrega <b>1 joya más</b> y llévate <b>otra gratis</b>',pv3:'Elige 3, paga <b>2</b>',pve:'Desde <b>{u}</b>',pa1:'Agrega <b>1 joya más</b>',pa:'Agrega <b>{n} joyas más</b>',pf:'Faltan <b>{m}</b>',pok:'Listo ✓'};
+const GIFT='<svg class="sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx=".8"/><path d="M12 8v12.5M18.5 12v7.2a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V12M8 8a2.4 2.4 0 0 1 0-4.8C10.4 3.2 12 8 12 8s1.6-4.8 4-4.8A2.4 2.4 0 0 1 16 8"/></svg>';
+const TRUCK='<svg class="sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5h12v10H2zM14 9h4.2l3.3 3.4v3.1H14"/><circle cx="6" cy="17.8" r="1.8"/><circle cx="17.6" cy="17.8" r="1.8"/></svg>';
+const OKI='<svg class="sv-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
+const LIN=k=>`<div class="sv-bcar__v sv-bcar--${k} is-act" data-v="${k}"><p class="sv-bcar__msg"></p><div class="sv-bcar__lin" aria-hidden="true"><i></i><span class="sv-bcar__pt" data-h="3"></span><span class="sv-bcar__pt" data-h="e"></span></div><div class="sv-bcar__et" aria-hidden="true"><span data-l="3">3x2</span><span data-l="e">Envío gratis</span></div></div>`;
+const VAR={
+  tarjeta:`<div class="sv-bcar__v sv-bcar--tarjeta is-act" data-v="tarjeta"><p class="sv-bcar__msg"></p><div class="sv-bcar__pista" aria-hidden="true"><div class="sv-bcar__tramo"><i></i></div><span class="sv-bcar__hito" data-h="3">${GIFT}${OKI}</span><div class="sv-bcar__tramo"><i></i></div><span class="sv-bcar__hito" data-h="e">${TRUCK}${OKI}</span></div><div class="sv-bcar__etq" aria-hidden="true"><span data-l="3">3x2</span><span data-l="e">Envío gratis</span></div></div>`,
+  linea:LIN('linea'),banda:LIN('banda'),
+  pasos:`<div class="sv-bcar__v sv-bcar--pasos is-act" data-v="pasos"><div class="sv-bcar__paso" data-p="3"><div class="sv-bcar__cab"><span class="sv-bcar__tit">3x2</span><span class="sv-bcar__est"></span></div><div class="sv-bcar__seg" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="sv-bcar__paso" data-p="e"><div class="sv-bcar__cab"><span class="sv-bcar__tit">Envío gratis</span><span class="sv-bcar__est"></span></div><div class="sv-bcar__bar" aria-hidden="true"><i></i></div></div></div>`
+};
+function crearBarra(el,estilo){
+  const umbral=META*100,raiz=el.querySelector('.sv-bcar__v');
+  const q=s=>raiz.querySelector(s),marca=(s,c,si)=>{const n=q(s);if(n)n.classList.toggle(c,si)};
+  const dinero=c=>$m(c/100);
+  const txt=(k,v)=>{let s=TXT[k]||'';Object.keys(v||{}).forEach(x=>{s=s.split('{'+x+'}').join(v[x])});return s};
+  function contar(s,desde,hasta){
+    if(quieto||desde==null||desde===hasta){s.textContent=dinero(hasta);return}
+    const yo=s._yo=(s._yo||0)+1,t0=performance.now();
+    (function paso(t){if(s._yo!==yo)return;const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);s.textContent=dinero(Math.round(desde+(hasta-desde)*e));if(p<1)requestAnimationFrame(paso)})(t0);
+  }
+  function escribir(nodo,html,falta){
+    if(!nodo)return;
+    nodo._f=falta;
+    const poner=()=>{nodo._p=0;nodo.innerHTML=nodo._t.split('{m}').join('<span class="sv-bcar__m"></span>');const s=nodo.querySelector('.sv-bcar__m');if(s)contar(s,nodo._m,nodo._f);nodo._m=s?nodo._f:null};
+    if(html===nodo._t){if(nodo._p)return;const s=nodo.querySelector('.sv-bcar__m');if(s){contar(s,nodo._m,falta);nodo._m=falta}return}
+    const primera=nodo._t==null;nodo._t=html;
+    if(primera||quieto){poner();return}
+    if(nodo._p)return;nodo._p=1;
+    nodo.classList.add('is-sale');setTimeout(()=>{poner();nodo.classList.remove('is-sale')},150);
+  }
+  function mensaje(n,l3,lE,u){
+    if(!n)return txt('v',{u});
+    const f3=l3?0:Math.max(1,3-n);
+    if(!lE){if(l3)return txt('e');if(n>=3)return txt('e0');return f3===1?txt('a1'):txt('a',{n:f3})}
+    if(l3)return n%3===2?txt('otra'):txt('ok');
+    if(n>=3)return txt('eok0');
+    return f3===1?txt('eok'):txt('eok2',{n:f3});
+  }
+  return function pintar(c){
+    const n=c.n,total=c.t,meta=umbral,l3=!!c.d,lE=n>0&&total>=meta,falta=Math.max(0,meta-total),u=dinero(meta);
+    const p3=l3?1:Math.min(n,2)/3,pE=Math.min(1,total/meta),foco=!l3?0:(!lE?1:-1);
+    marca('[data-h="3"]','is-sig',foco===0);marca('[data-h="e"]','is-sig',foco===1);
+    marca('[data-h="3"]','is-ok',l3);marca('[data-h="e"]','is-ok',lE);
+    marca('[data-l="3"]','is-ok',l3);marca('[data-l="e"]','is-ok',lE);
+    if(estilo==='pasos'){
+      const llenos=l3?3:Math.min(n,2),f3=Math.max(1,3-n);
+      raiz.querySelectorAll('.sv-bcar__seg i').forEach((x,k)=>x.classList.toggle('is-on',k<llenos));
+      q('.sv-bcar__bar i').style.width=pE*100+'%';
+      marca('[data-p="3"]','is-ok',l3);marca('[data-p="e"]','is-ok',lE);
+      escribir(q('[data-p="3"] .sv-bcar__est'),!n?txt('pv3'):l3?txt('pok'):(f3===1?txt('pa1'):txt('pa',{n:f3})),0);
+      escribir(q('[data-p="e"] .sv-bcar__est'),!n?txt('pve',{u}):lE?txt('pok'):txt('pf'),falta);
+      return;
+    }
+    if(estilo==='tarjeta'){const t=raiz.querySelectorAll('.sv-bcar__tramo i');t[0].style.width=p3*100+'%';t[1].style.width=pE*100+'%';t[1].classList.toggle('is-suave',!l3&&!lE)}
+    else q('.sv-bcar__lin i').style.width=(!l3?p3*50:50+pE*50)+'%';
+    escribir(q('.sv-bcar__msg'),mensaje(n,l3,lE,u),falta);
+  };
+}
+
+/* ---- El carrito simulado: 3x2 = la joya más barata de cada tres va gratis ---- */
+function estado(n){
+  const units=CAT.slice(0,n),sub=units.reduce((s,p)=>s+p.p,0),comp=units.reduce((s,p)=>s+p.c,0),nf=Math.floor(n/3);
+  const libres=new Set(units.slice().sort((a,b)=>a.p-b.p).slice(0,nf).map(p=>p.id));
+  const free=units.filter(p=>libres.has(p.id)).reduce((s,p)=>s+p.p,0);
+  return {n,units,sub,comp,libres,total:sub-free,d:n>=3};
+}
+const BOLSA='<svg viewBox="0 0 24 28" fill="none" stroke="#000" stroke-width="1.4"><path d="M2 8.5h20v18H2z"/><path d="M7.5 8.5V6a4.5 4.5 0 0 1 9 0v2.5"/></svg>';
+const CRUZ='<svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l14 14M17 3L3 17"/></svg>';
+const BOTE='<svg class="tr-ic" viewBox="0 0 24 24"><path fill="#000" d="M9 2.5h6l1 2h4.5v2.5h-17V4.5H8zM5 8.5h14l-1.1 13.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3zm4 2.5v9h1.6v-9zm4.4 0v9H15v-9z"/></svg>';
+function cuerpo(S){
+  if(!S.n)return `<div class="vac"><div><p class="v-t">Tu carrito está vacío</p><p class="v-s">Explora nuestras joyas</p></div><div class="v-g">${COL[temporada].map(([t,s])=>`<div><img src="${s}" alt=""><span>${t}</span></div>`).join('')}</div><p class="v-v"><i></i>236 Personas están comprando ahora</p><div class="v-b">COMPRAR ACCESORIOS →</div></div>`;
+  return S.units.slice().reverse().map(p=>{
+    const libre=S.libres.has(p.id),[tl,tv]=p.t.split('|');
+    const der=S.d?`<s>${$m(p.c)}</s>${libre?`<span class="cero">$0</span><em>LLEVA 3 PAGA 2 (-${$m(p.p)})</em>`:`<span>${$m(p.p)}</span><em>LLEVA 3 PAGA 2 (-$0)</em>`}`:`<s>${$m(p.c)}</s><span>${$m(p.p)}</span>`;
+    return `<div class="it" data-id="${p.id}"><div class="it-img"><img src="${IMG[p.id]}" alt=""></div><div><p class="it-n">${p.nom}</p><p class="it-p">${$m(p.p)} <s>${$m(p.c)}</s></p>${p.t?`<p class="it-t"><b>${tl}</b> <span>${tv}</span></p>`:''}<div class="it-q"><span><span class="st"><i>−</i>1<i>+</i></span>${BOTE}</span><span class="it-r">${der}</span></div></div></div>`;
+  }).join('');
+}
+const fila=document.getElementById('fila'),tels=[];
+fila.querySelectorAll('figure').forEach(f=>{
+  const s=f.dataset.s,pant=f.querySelector('.pant');
+  pant.innerHTML=`<div class="dr"><div class="dr-h"><span class="bolsa">${BOLSA}<b>0</b></span><span class="dr-x">${CRUZ}</span></div><div class="dr-fx"><div class="sv-bcar" data-estilo="${s}" data-color="negro" role="status" aria-live="polite">${VAR[s]}</div></div><div class="dr-b"></div><div class="dr-f"><div class="f-l"><span>DESCUENTOS</span><b class="dsc"></b></div><div class="f-l"><span>SUBTOTAL</span><b><s class="cmp"></s><span class="sub"></span></b></div><p class="gar">✓ Garantía Eterna ✓ Cambios y Devoluciones Fáciles</p><div class="pagar">Pagar pedido</div></div></div>`;
+  tels.push({s,pant,tel:f.querySelector('.tel'),barra:crearBarra(pant.querySelector('.sv-bcar'),s),ids:''});
+});
+const ro=new ResizeObserver(es=>es.forEach(e=>{const t=tels.find(x=>x.tel===e.target);if(t)t.pant.style.transform=`scale(${e.contentRect.width/375})`}));
+tels.forEach(t=>ro.observe(t.tel));
+
+const DICE=['Carrito vacío: la barra invita a empezar el 3x2, encima del carrito vacío de siempre.','Una joya: falta llegar a tres para que la tercera vaya gratis.','Dos joyas: con una más, la más barata va gratis.','Tres joyas: la más barata ya va gratis ($19,990) y lo que falta para el envío se cuenta con ese descuento.','Cuatro joyas: 3x2 y envío gratis listos.'];
+const nj=document.getElementById('nj'),menos=document.getElementById('menos'),mas=document.getElementById('mas'),play=document.getElementById('play'),dice=document.getElementById('dice');
+let n=0;
+function render(){
+  const S=estado(n),ids=S.units.map(p=>p.id).join()+temporada;
+  tels.forEach(t=>{
+    const pant=t.pant;
+    pant.querySelector('.bolsa b').textContent=S.n;
+    if(t.ids!==ids){const viejos=new Set(t.ids.split(','));pant.querySelector('.dr-b').innerHTML=cuerpo(S);pant.querySelectorAll('.it').forEach(x=>{if(viejos.has(x.dataset.id))x.style.animation='none'});t.ids=ids}
+    pant.querySelector('.dr-f').hidden=!S.n;
+    pant.querySelector('.dsc').textContent='-'+$m(S.comp-S.total);
+    pant.querySelector('.cmp').textContent=$m(S.comp);
+    pant.querySelector('.sub').textContent=' '+$m(S.total);
+    pant.querySelector('.sv-bcar').dataset.color=color;
+    t.barra({n:S.n,t:S.total*100,d:S.d});
+  });
+  nj.textContent=n===1?'1 joya':n+' joyas';menos.disabled=!n;mas.disabled=n>=MAX;
+  dice.textContent=DICE[n];
+}
+const SEC=[0,1,2,3,4];let timer=0;
+function setAuto(on){clearInterval(timer);play.setAttribute('aria-pressed',on);play.textContent=on?'Pausar':'Reproducir';if(on)timer=setInterval(()=>{n=SEC[(SEC.indexOf(n)+1)%SEC.length];render()},2800)}
+mas.addEventListener('click',()=>{setAuto(false);n=Math.min(MAX,n+1);render()});
+menos.addEventListener('click',()=>{setAuto(false);n=Math.max(0,n-1);render()});
+play.addEventListener('click',()=>setAuto(play.getAttribute('aria-pressed')!=='true'));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-checked',x===b));render()}));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{temporada=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-checked',x===b));setAuto(false);n=0;render()}));
+render();setAuto(!quieto);
+}
+</script>

@@ -60,16 +60,20 @@
       if (p < 1) requestAnimationFrame(paso);
     })(t0);
   }
-  /* Cambio de frase: se funde en 150 ms; {m} es el monto que falta. */
+  /* Cambio de frase: se funde en 150 ms; {m} es el monto que falta. Si el carrito cambia otra vez
+   * durante el fundido, al terminar se pone la frase y el monto más nuevos (nodo._t y nodo._f). */
   function escribir(nodo, html, falta) {
     if (!nodo) return;
+    nodo._f = falta;
     var poner = function () {
-      nodo.innerHTML = html.split('{m}').join('<span class="sv-bcar__m"></span>');
+      nodo._p = 0;
+      nodo.innerHTML = nodo._t.split('{m}').join('<span class="sv-bcar__m"></span>');
       var s = nodo.querySelector('.sv-bcar__m');
-      if (s) contar(s, nodo._m, falta);
-      nodo._m = s ? falta : null;
+      if (s) contar(s, nodo._m, nodo._f);
+      nodo._m = s ? nodo._f : null;
     };
     if (html === nodo._t) {
+      if (nodo._p) return;
       var s = nodo.querySelector('.sv-bcar__m');
       if (s) { contar(s, nodo._m, falta); nodo._m = falta; }
       return;
@@ -77,6 +81,8 @@
     var primera = nodo._t == null;
     nodo._t = html;
     if (primera || quieto) { poner(); return; }
+    if (nodo._p) return;
+    nodo._p = 1;
     nodo.classList.add('is-sale');
     setTimeout(function () { poner(); nodo.classList.remove('is-sale'); }, 150);
   }

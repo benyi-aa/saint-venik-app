@@ -1,0 +1,108 @@
+<title>Barra del carrito en la tienda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Halant:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the team compares four live versions and picks one
+   IDEA a contact sheet of the real store: four phones side by side, one cart state at a time
+   PICTURE the four screenshots, large, switched by the cart state
+   COLOUR the store's palette: white, black, border grey #E8E8E1
+   TYPE Halant 600 + Assistant, the store's pair
+   LAYOUT title, state switch, four phones in a row on a laptop; a snap scroller of phones on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E0E0E);--ink:light-dark(#000000,#F2F2F2);--mut:light-dark(#6B6B6B,#9A9A9A);--line:light-dark(#E8E8E1,#2A2A2A);--card:light-dark(#F3F3F1,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+header.band{padding-block:clamp(28px,4vw,48px) 8px}
+h1{margin:0 0 10px;font:600 clamp(32px,4.6vw,46px)/1.05 Halant,Georgia,serif;letter-spacing:-.02em}
+.lede{margin:0 0 20px;max-width:68ch;font-size:17px;color:var(--mut)}
+.lede b{color:var(--ink)}
+.estados{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-block:1px solid var(--line)}
+body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.estados .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:10px}
+.estados button{height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Assistant,sans-serif;cursor:pointer;white-space:nowrap}
+.estados button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.estados button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dice{margin:0;padding-block:16px 4px;font-size:15px;color:var(--mut)}
+.dice b{color:var(--ink);font-weight:600}
+.fila{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-block:14px 40px}
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cap h2{margin:0;font:600 21px/1.15 Halant,Georgia,serif;display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 12px Assistant,sans-serif;flex:none}
+.cap a{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.tel{position:relative;aspect-ratio:420/508;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.tel img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.tel .nada{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:15px;color:#6B6B6B;background:#F3F3F1}
+.nota{margin:0;font-size:14px;color:var(--mut)}
+.pie{padding-block:0 48px}
+.pie p{margin:0 0 8px;max-width:72ch;color:var(--mut);font-size:15px}
+.pie b{color:var(--ink)}
+@media (max-width:900px){
+  .fila{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
+  figure{flex:0 0 min(78vw,320px);scroll-snap-align:start}
+}
+</style>
+
+<header class="band"><div class="in">
+  <h1>Barra del carrito en la tienda</h1>
+  <p class="lede">Capturas reales de <b>saintvenik.cl en un teléfono</b> (375 px de ancho), con la barra en vista previa y el carrito de prueba. Elige cómo está el carrito y compara los <b>cuatro estilos</b>; la Tarjeta fina es la que viene por defecto. Lo de abajo de la barra es el carrito de siempre.</p>
+</div></header>
+
+<nav class="estados band" aria-label="Estado del carrito"><div class="in" id="estados">
+  <button data-e="vacio" aria-pressed="true">Vacío</button>
+  <button data-e="j1" aria-pressed="false">1 joya</button>
+  <button data-e="j2" aria-pressed="false">2 joyas</button>
+  <button data-e="j3" aria-pressed="false">3 joyas</button>
+  <button data-e="j4" aria-pressed="false">4 joyas</button>
+  <button data-e="rojo" aria-pressed="false">3 joyas, destacado en rojo</button>
+</div></nav>
+
+<main class="band"><div class="in">
+  <p class="dice" id="dice"></p>
+  <div class="fila" id="fila">
+    <figure data-s="tarjeta"><div class="cap"><h2><span class="num">1</span>Tarjeta fina</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=tarjeta">Abrir</a></div><div class="tel"><img src="capturas/vacio-tarjeta.jpg" alt=""></div></figure>
+    <figure data-s="linea"><div class="cap"><h2><span class="num">2</span>Línea</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=linea">Abrir</a></div><div class="tel"><img src="capturas/vacio-linea.jpg" alt=""></div></figure>
+    <figure data-s="banda"><div class="cap"><h2><span class="num">3</span>Banda negra</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=banda">Abrir</a></div><div class="tel"><img src="capturas/vacio-banda.jpg" alt=""></div></figure>
+    <figure data-s="pasos"><div class="cap"><h2><span class="num">4</span>Pasos</h2><a href="https://saintvenik.cl/?sv-vista=1&amp;sv-estilo=pasos">Abrir</a></div><div class="tel"><img src="capturas/vacio-pasos.jpg" alt=""></div></figure>
+  </div>
+</div></main>
+
+<footer class="band pie"><div class="in">
+  <p><b>Cómo se mueve:</b> solo la barra avanza al agregar o quitar joyas; las metas pasan a negro con un check y las frases se funden. Nada late ni parpadea. En saintvenik.com sale igual, y en /en en inglés.</p>
+  <p><b>Los enlaces «Abrir»</b> muestran ese estilo en la tienda solo en esa pestaña, sin cambiar nada; agrega joyas al carrito para verlo avanzar. Para dejar uno fijo: panel → Apariencia → Carrito.</p>
+</div></footer>
+
+<script>
+{
+const DICE={
+  vacio:'La barra dice: <b>«Elige 3 joyas y paga solo 2. Envío gratis desde $80,000»</b>. En Pasos: «Elige 3, paga 2» y «Desde $80,000».',
+  j1:'Una joya ($29,990). La barra dice: <b>«Agrega 2 joyas más y la tercera va gratis»</b>. En Pasos también se ve cuánto falta para el envío.',
+  j2:'Dos joyas ($49,980). La barra dice: <b>«Agrega 1 joya más y te la llevas gratis»</b>.',
+  j3:'Tres joyas: la más barata ya va gratis ($51,980). La barra dice: <b>«3x2 listo. Estás a $28,020 del envío gratis»</b>.',
+  j4:'Cuatro joyas ($106,970). La barra dice: <b>«Tienes tu 3x2 y envío gratis»</b>.',
+  rojo:'Lo mismo que con 3 joyas, con lo destacado en el <b>rojo de ahorro de la tienda (#C20000)</b>, el mismo de los precios rebajados.'
+};
+const fila=document.getElementById('fila'),dice=document.getElementById('dice');
+function mostrar(e){
+  document.querySelectorAll('#estados button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===e));
+  dice.innerHTML=DICE[e];
+  fila.querySelectorAll('figure').forEach(f=>{
+    const tel=f.querySelector('.tel'),s=f.dataset.s;
+    tel.querySelector('.nada')?.remove();
+    const img=tel.querySelector('img');
+    if(e==='rojo'&&s==='banda'){img.hidden=true;const n=document.createElement('div');n.className='nada';n.textContent='La banda negra no cambia con el rojo: el texto va siempre en blanco.';tel.appendChild(n);return}
+    img.hidden=false;img.src=`capturas/${e}-${s}.jpg`;img.alt=`Carrito en el teléfono, estilo ${f.querySelector('h2').lastChild.textContent.trim()}`;
+  });
+}
+document.querySelectorAll('#estados button').forEach(b=>b.addEventListener('click',()=>mostrar(b.dataset.e)));
+document.getElementById('estados').addEventListener('keydown',ev=>{
+  if(ev.key!=='ArrowRight'&&ev.key!=='ArrowLeft')return;
+  const bs=[...document.querySelectorAll('#estados button')],i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  const j=(i+(ev.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[j].focus();mostrar(bs[j].dataset.e);
+});
+mostrar('vacio');
+}
+</script>

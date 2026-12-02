@@ -1253,3 +1253,11 @@ Luego pidió «más atractiva y dinámica, con el sello SV».
   gratis desde $80.000» (en /en «Pick 3 pieces and pay for just 2…»). Banda negra: márgenes
   negativos con `--drawer-gutter` del tema (20 px / 30 px). Probado en .cl (0→4 joyas con
   `cart:build`, los cuatro estilos, rojo) y .com /en (vacío). Sigue en vista previa.
+- **Visor interactivo y arreglo del monto (2-dic, noche).** `branding/tema-barra-carrito/barra-en-la-tienda.html`
+  (artifact HyTo1b7fxB6K82iw6ro2Wc) dibuja el cajón del carrito en cuatro teléfonos con el CSS del
+  snippet y la lógica de `sv-barra-carrito.js`; se llena solo de 0 a 4 joyas, con − y +, negro/rojo
+  y fotos de Navidad/normal. Plantilla en `ideas/plantilla-vivo.html`; la versión de capturas quedó
+  en `barra-en-la-tienda-capturas.html`. Al probarlo salió un error que también estaba en el tema: si
+  el carrito cambiaba dos veces durante el fundido de 150 ms, el monto que falta quedaba con el valor
+  viejo. `escribir()` ahora guarda la frase y el monto más nuevos (`nodo._t`, `nodo._f`) y los pone
+  al terminar el fundido. Subido a los dos temas en vivo.
